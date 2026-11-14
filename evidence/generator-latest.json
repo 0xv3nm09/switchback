@@ -1,25 +1,25 @@
 {
-  "generated_at": "2026-11-14T13:10:58.703Z",
+  "generated_at": "2026-11-14T13:29:20.674Z",
   "start_date": "2026-11-16",
-  "count": 40,
+  "count": 1000,
   "workers": 7,
   "all_ok": true,
   "per_tier": {
     "easy": {
-      "count": 6,
-      "ok": 6
+      "count": 143,
+      "ok": 143
     },
     "medium": {
-      "count": 29,
-      "ok": 29
+      "count": 714,
+      "ok": 714
     },
     "hard": {
-      "count": 5,
-      "ok": 5
+      "count": 143,
+      "ok": 143
     }
   },
-  "duration_s": 14,
-  "p50_gen_ms": 65,
-  "p95_gen_ms": 1832,
+  "duration_s": 1083,
+  "p50_gen_ms": 55,
+  "p95_gen_ms": 6541,
   "failures": []
 }
