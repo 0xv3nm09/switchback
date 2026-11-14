@@ -1,0 +1,355 @@
+/* ============================================================================
+   Switchback — board & screen layout. Built strictly on tokens.css; every
+   colour, space, duration and radius comes from a --sb-* variable.
+
+   FR-02 note: NO touch-action, NO overscroll-behavior, NO overflow traps.
+   The inline web view must let feed scrolling pass through (tokens.css base
+   already keeps .sb-root free of them — this file must not reintroduce them).
+   ========================================================================== */
+
+/* ---- Frame --------------------------------------------------------------- */
+.sb-frame {
+  max-inline-size: 34rem;
+  margin-inline: auto;
+  padding: var(--sb-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sb-space-3);
+}
+
+.sb-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sb-space-2);
+}
+
+.sb-title {
+  font-size: var(--sb-text-base);
+  font-weight: var(--sb-weight-bold);
+  letter-spacing: var(--sb-tracking-caps);
+  text-transform: uppercase;
+}
+
+.sb-actions {
+  display: flex;
+  gap: var(--sb-space-2);
+  align-items: center;
+}
+
+.sb-button {
+  min-block-size: var(--sb-tap-min);
+  min-inline-size: var(--sb-tap-min);
+  padding: var(--sb-space-2) var(--sb-space-3);
+  border: var(--sb-rule-stroke) solid var(--sb-rule);
+  border-radius: var(--sb-radius-pill);
+  background: var(--sb-paper);
+  color: var(--sb-ink);
+  font: inherit;
+  font-size: var(--sb-text-sm);
+  font-weight: var(--sb-weight-medium);
+}
+.sb-button--primary {
+  background: var(--sb-ink);
+  color: var(--sb-paper);
+  border-color: var(--sb-ink);
+}
+.sb-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---- The board: counts gutter + SVG grid --------------------------------- */
+.sb-boardwrap {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto 1fr;
+  gap: var(--sb-space-1);
+}
+
+.sb-colcounts {
+  grid-column: 1;
+  display: grid;
+  /* one column per puzzle column; cell width tracks the SVG below */
+}
+
+.sb-rowcounts {
+  grid-column: 2;
+  display: grid;
+  align-content: start;
+}
+
+.sb-countcell {
+  display: grid;
+  place-items: center;
+  min-inline-size: var(--sb-cell-min);
+}
+
+/* The SVG board */
+.sb-grid {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  background: var(--sb-paper-sunk);
+  border: var(--sb-rule-stroke) solid var(--sb-rule);
+  border-radius: var(--sb-radius);
+  touch-action: auto; /* explicit: never capture gestures (FR-02) */
+}
+
+.sb-hit {
+  fill: transparent;
+  cursor: pointer;
+}
+.sb-hit--given {
+  cursor: default;
+}
+
+.sb-given-hatch {
+  fill: url(#sb-hatch);
+  opacity: 0.55;
+}
+
+.sb-flash {
+  animation: sb-flash var(--sb-dur-quick) var(--sb-ease) 2;
+}
+@keyframes sb-flash {
+  50% { fill: rgb(26 95 191 / 0.14); }
+}
+
+/* ---- Cue, status, offence lines ----------------------------------------- */
+.sb-cue {
+  min-block-size: calc(var(--sb-text-sm) * var(--sb-leading));
+  font-size: var(--sb-text-sm);
+  color: var(--sb-ink-soft);
+}
+.sb-cue--error {
+  color: var(--sb-over);
+  font-weight: var(--sb-weight-medium);
+}
+.sb-cue--hint {
+  color: var(--sb-ink);
+}
+
+.sb-controls {
+  display: flex;
+  gap: var(--sb-space-2);
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* ---- Result card --------------------------------------------------------- */
+.sb-cardwrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sb-space-3);
+}
+
+.sb-resultgrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sb-space-2);
+}
+
+.sb-stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sb-space-1);
+}
+
+.sb-next {
+  border: var(--sb-rule-stroke) solid var(--sb-rule);
+  border-radius: var(--sb-radius);
+  padding: var(--sb-space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sb-space-2);
+}
+
+.sb-redditrow {
+  display: flex;
+  gap: var(--sb-space-2);
+}
+
+/* ---- Deduction chain ------------------------------------------------------ */
+.sb-chain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sb-space-2);
+  font-size: var(--sb-text-sm);
+}
+.sb-chainstep {
+  display: flex;
+  gap: var(--sb-space-2);
+  align-items: baseline;
+}
+.sb-chainnum {
+  font-family: var(--sb-font-num);
+  color: var(--sb-ink-soft);
+  min-inline-size: 2rem;
+}
+.sb-chainrule {
+  font-size: var(--sb-text-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--sb-tracking-caps);
+  color: var(--sb-ink-soft);
+}
+
+/* ---- Leaderboard / archive ------------------------------------------------ */
+.sb-list {
+  display: flex;
+  flex-direction: column;
+}
+.sb-row {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr auto;
+  gap: var(--sb-space-2);
+  align-items: center;
+  min-block-size: var(--sb-tap-min);
+  border-block-end: var(--sb-rule-stroke) solid var(--sb-rule);
+  font-variant-numeric: tabular-nums;
+}
+.sb-row--you {
+  background: color-mix(in srgb, var(--sb-line-2) 12%, var(--sb-paper));
+  font-weight: var(--sb-weight-bold);
+}
+
+.sb-archivegrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: var(--sb-space-2);
+}
+.sb-day {
+  border: var(--sb-rule-stroke) solid var(--sb-rule);
+  border-radius: var(--sb-radius);
+  padding: var(--sb-space-2);
+  min-block-size: var(--sb-tap-min);
+  background: var(--sb-paper);
+  font: inherit;
+  font-size: var(--sb-text-sm);
+  font-family: var(--sb-font-num);
+  text-align: start;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sb-space-1);
+}
+.sb-day--solved { border-color: var(--sb-satisfied); }
+.sb-day--today { border-color: var(--sb-ink); }
+.sb-pip {
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 50%;
+  background: var(--sb-satisfied);
+}
+.sb-pip--unsolved {
+  background: transparent;
+  border: 1px solid var(--sb-rule);
+}
+
+/* ---- Train run beats: settle then traverse (S-02) ------------------------ */
+.sb-route-settle path.sb-resolved {
+  stroke-dasharray: 100;
+}
+
+/* ---- Home hero — the expanded landing (S-01 expanded) -------------------- */
+.sb-frame[data-mode="expanded"] {
+  max-inline-size: 40rem;
+}
+
+.sb-hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sb-space-3);
+  padding: var(--sb-space-4);
+  background: var(--sb-paper-sunk);
+  border: var(--sb-rule-stroke) solid var(--sb-rule);
+  border-radius: var(--sb-radius);
+}
+
+.sb-hero-top {
+  display: flex;
+  align-items: center;
+  gap: var(--sb-space-2);
+  flex-wrap: wrap;
+}
+
+.sb-badge {
+  font-family: var(--sb-font-num);
+  font-size: var(--sb-text-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--sb-tracking-caps);
+  border: 1.5px solid var(--sb-ink);
+  border-radius: var(--sb-radius-pill);
+  padding: 2px 10px;
+}
+.sb-badge--solved {
+  border-color: var(--sb-satisfied);
+  color: var(--sb-satisfied);
+}
+.sb-badge--streak {
+  border-color: var(--sb-rule);
+  color: var(--sb-ink-soft);
+}
+
+.sb-valueline {
+  margin: 0;
+  font-size: var(--sb-text-base);
+  line-height: var(--sb-leading-tight);
+}
+
+.sb-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sb-space-2);
+}
+
+.sb-cardbtn {
+  min-block-size: var(--sb-tap-min);
+  padding: var(--sb-space-2);
+  border: var(--sb-rule-stroke) solid var(--sb-rule);
+  border-radius: var(--sb-radius);
+  background: var(--sb-paper);
+  font: inherit;
+  font-size: var(--sb-text-sm);
+  font-weight: var(--sb-weight-medium);
+  color: var(--sb-ink);
+  cursor: pointer;
+}
+.sb-cardbtn[aria-expanded="true"] {
+  background: var(--sb-ink);
+  color: var(--sb-paper);
+  border-color: var(--sb-ink);
+}
+
+.sb-rules {
+  border: var(--sb-rule-stroke) dashed var(--sb-rule);
+  border-radius: var(--sb-radius);
+  padding: var(--sb-space-3);
+  font-size: var(--sb-text-sm);
+  color: var(--sb-ink-soft);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sb-space-2);
+}
+.sb-rules ol {
+  margin: 0;
+  padding-inline-start: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sb-space-1);
+}
+.sb-rules p { margin: 0; }
+
+/* ---- Inline tagline — the proposition, no click required ----------------- */
+.sb-tagline {
+  margin: 0;
+  font-size: var(--sb-text-sm);
+  color: var(--sb-ink-soft);
+}
+
+/* ---- Preview harness chip — honest labelling of seeded states ------------ */
+.sb-badge--preview {
+  border-color: var(--sb-line);
+  color: var(--sb-line);
+  text-transform: uppercase;
+}

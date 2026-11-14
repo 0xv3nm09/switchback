@@ -1,0 +1,370 @@
+/* ============================================================================
+   Switchback — design tokens
+   Reddit Game of the Day Hackathon · companion to switchback-build-workbook.md
+
+   Design grammar: the transit diagram. Thick strokes, 45°/90° angles only,
+   a restrained palette, one geometric sans, generous tap targets.
+
+   WHY THIS EXISTS: the brief rejects "AI slop" — unstyled generic components
+   and no identity. A transit-map grammar is a *system* we can execute without
+   an illustrator: a palette, a stroke weight, an angle rule, a type scale.
+
+   COLOUR CARRIES NO MEANING IN THE PUZZLE. Count states are distinguished by
+   shape and weight as well as tone (see --sb-state-* below), so the board is
+   fully readable in greyscale and by colourblind players. Workbook FR-16.
+
+   CONTRAST, measured (WCAG 2.1, sRGB) against --sb-paper:
+     LIGHT                        DARK
+     ink        16.87:1  AA        ink        15.89:1  AA
+     ink-soft    7.82:1  AA        ink-soft    8.12:1  AA
+     line        5.21:1  AA        line        7.10:1  AA
+     line-2      5.81:1  AA        line-2      8.43:1  AA
+     satisfied   6.79:1  AA        satisfied   9.89:1  AA
+     over        6.97:1  AA        over        7.88:1  AA
+
+   --sb-rule is deliberately NOT AA against paper (1.38:1 light, 1.45:1 dark).
+   Grid rules are decorative hairlines, never text and never load-bearing UI.
+   The contrast that matters there is track-against-rule: 12.23:1 light,
+   10.97:1 dark. Nothing a player must read sits on a rule.
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+
+  /* ---- Palette: light ---------------------------------------------------- */
+  --sb-paper:        #faf9f6;  /* warm paper, not pure white */
+  --sb-paper-sunk:   #f1efe9;  /* recessed cells, zero-states */
+  --sb-ink:          #16181d;  /* track, numerals, everything readable */
+  --sb-ink-soft:     #4a4f58;  /* secondary text, captions */
+  --sb-rule:         #d9d6ce;  /* grid hairlines — decorative only */
+  --sb-line:         #c3341f;  /* THE accent. Signal red. Terminals, the train */
+  --sb-line-2:       #1a5fbf;  /* secondary line, used sparingly */
+  --sb-satisfied:    #2a6336;  /* count satisfied — paired with a shape change */
+  --sb-over:         #a32718;  /* count exceeded — paired with a shape change */
+
+  /* ---- Type ------------------------------------------------------------- */
+  /* One geometric sans. System stack first so there is no webfont on the
+     critical path — inline must be interactive in under 1s (FR-04). */
+  --sb-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI Variable",
+             "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --sb-font-num: ui-monospace, "SF Mono", "Roboto Mono", Menlo, monospace;
+
+  /* Four steps. Resist adding a fifth. */
+  --sb-text-xs:   0.75rem;   /* 12px — captions, the contextual cue */
+  --sb-text-sm:   0.875rem;  /* 14px — counts, controls */
+  --sb-text-base: 1rem;      /* 16px — body, result card */
+  --sb-text-lg:   1.5rem;    /* 24px — completion time, the one big number */
+
+  --sb-leading-tight: 1.15;
+  --sb-leading:       1.45;
+  --sb-tracking-caps: 0.08em; /* transit maps love letterspaced caps */
+
+  --sb-weight-normal: 400;
+  --sb-weight-medium: 500;
+  --sb-weight-bold:   700;
+
+  /* ---- Space: 4px base -------------------------------------------------- */
+  --sb-space-1: 0.25rem;  /*  4px */
+  --sb-space-2: 0.5rem;   /*  8px */
+  --sb-space-3: 0.75rem;  /* 12px */
+  --sb-space-4: 1rem;     /* 16px */
+  --sb-space-6: 1.5rem;   /* 24px */
+  --sb-space-8: 2rem;     /* 32px */
+
+  /* ---- Board geometry --------------------------------------------------- */
+  /* Cell size is clamped so a 6×6 board fits the narrowest inline viewport
+     without internal scrolling (FR-03) and still gives a 44px tap target. */
+  --sb-cell:          clamp(2.75rem, 11vw, 3.5rem);  /* 44px → 56px */
+  --sb-cell-min:      2.75rem;                       /* 44px floor — never smaller */
+  --sb-track-stroke:  0.5rem;   /* 8px. Thick. This is a transit line, not a hairline */
+  --sb-track-cap:     round;
+  --sb-rule-stroke:   0.0625rem; /* 1px */
+  --sb-radius:        0.25rem;
+  --sb-radius-pill:   999px;
+
+  /* ---- Tap targets ------------------------------------------------------ */
+  --sb-tap-min: 2.75rem; /* 44px. Applies to every interactive element. */
+
+  /* ---- Count state treatments ------------------------------------------
+     Each state changes SHAPE + WEIGHT, not just colour (FR-16). */
+  --sb-state-under-weight:     var(--sb-weight-normal);
+  --sb-state-under-fg:         var(--sb-ink-soft);
+  --sb-state-under-bg:         transparent;
+  --sb-state-under-border:     transparent;
+
+  --sb-state-satisfied-weight: var(--sb-weight-bold);
+  --sb-state-satisfied-fg:     var(--sb-paper);
+  --sb-state-satisfied-bg:     var(--sb-satisfied);  /* FILLED pill */
+  --sb-state-satisfied-border: transparent;
+  --sb-state-satisfied-rule:   1px;                  /* + struck underline */
+
+  --sb-state-over-weight:      var(--sb-weight-bold);
+  --sb-state-over-fg:          var(--sb-over);
+  --sb-state-over-bg:          transparent;          /* OUTLINED pill */
+  --sb-state-over-border:      0.1875rem;            /* 3px doubled border */
+  --sb-state-over-dot:         0.25rem;              /* + raised dot */
+
+  /* ---- Motion -----------------------------------------------------------
+     The train run is the signature moment. It is allowed to take its time;
+     nothing else is. */
+  --sb-dur-instant: 80ms;    /* tap feedback — must feel immediate */
+  --sb-dur-quick:   160ms;   /* count state change, piece settle */
+  --sb-dur-settle:  420ms;   /* route resolving into a finished line */
+  --sb-dur-train:   4500ms;  /* the train traverses. Deliberate, not slow */
+  --sb-ease:        cubic-bezier(0.2, 0, 0.2, 1);
+  --sb-ease-train:  cubic-bezier(0.45, 0, 0.3, 1); /* eases in, holds, eases out */
+
+  /* ---- Elevation — restrained. Transit diagrams are flat. --------------- */
+  --sb-shadow-card: 0 1px 2px rgb(22 24 29 / 0.06),
+                    0 4px 12px rgb(22 24 29 / 0.08);
+  --sb-focus-ring:  0 0 0 3px rgb(26 95 191 / 0.45);
+}
+
+/* ---- Palette: dark ------------------------------------------------------ */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sb-paper:      #14161a;
+    --sb-paper-sunk: #1b1e24;
+    --sb-ink:        #f2f0ea;
+    --sb-ink-soft:   #a8aeb8;
+    --sb-rule:       #2f343d;
+    --sb-line:       #ff7a66;
+    --sb-line-2:     #7fb4f7;
+    --sb-satisfied:  #7fd196;
+    --sb-over:       #ff8a74;
+
+    --sb-state-satisfied-fg: #10161a; /* dark text on the light filled pill */
+
+    --sb-shadow-card: 0 1px 2px rgb(0 0 0 / 0.5),
+                      0 4px 14px rgb(0 0 0 / 0.45);
+    --sb-focus-ring:  0 0 0 3px rgb(127 180 247 / 0.5);
+  }
+}
+
+/* ---- Explicit overrides, for the in-app theme toggle. --------------------
+   Attribute selectors out-rank the :root media-query blocks, so an explicit
+   theme wins over the OS preference. Each block redeclares its full palette:
+   a forced theme must also restore the values the OTHER theme replaced
+   (satisfied-fg, shadows, focus ring). The palettes mirror the blocks above
+   exactly — change them together. */
+:root[data-sb-theme="light"] {
+  color-scheme: light;
+  --sb-paper:        #faf9f6;
+  --sb-paper-sunk:   #f1efe9;
+  --sb-ink:          #16181d;
+  --sb-ink-soft:     #4a4f58;
+  --sb-rule:         #d9d6ce;
+  --sb-line:         #c3341f;
+  --sb-line-2:       #1a5fbf;
+  --sb-satisfied:    #2a6336;
+  --sb-over:         #a32718;
+
+  --sb-state-satisfied-fg: var(--sb-paper);
+
+  --sb-shadow-card: 0 1px 2px rgb(22 24 29 / 0.06),
+                    0 4px 12px rgb(22 24 29 / 0.08);
+  --sb-focus-ring:  0 0 0 3px rgb(26 95 191 / 0.45);
+}
+
+:root[data-sb-theme="dark"] {
+  color-scheme: dark;
+  --sb-paper:      #14161a;
+  --sb-paper-sunk: #1b1e24;
+  --sb-ink:        #f2f0ea;
+  --sb-ink-soft:   #a8aeb8;
+  --sb-rule:       #2f343d;
+  --sb-line:       #ff7a66;
+  --sb-line-2:     #7fb4f7;
+  --sb-satisfied:  #7fd196;
+  --sb-over:       #ff8a74;
+
+  --sb-state-satisfied-fg: #10161a;
+
+  --sb-shadow-card: 0 1px 2px rgb(0 0 0 / 0.5),
+                    0 4px 14px rgb(0 0 0 / 0.45);
+  --sb-focus-ring:  0 0 0 3px rgb(127 180 247 / 0.5);
+}
+
+/* ============================================================================
+   Base — kept minimal on purpose.
+
+   CRITICAL (FR-02): nothing here may trap feed scrolling. Do NOT add
+   `touch-action: none`, `overscroll-behavior: none`, or `overflow: auto` on
+   html, body or the app root. Inline apps must let wheel and touch scrolling
+   pass through to Reddit, and accept tap/click input only.
+   ========================================================================== */
+
+.sb-root {
+  font-family: var(--sb-font);
+  font-size: var(--sb-text-base);
+  line-height: var(--sb-leading);
+  color: var(--sb-ink);
+  background: var(--sb-paper);
+  -webkit-font-smoothing: antialiased;
+  /* Fill the viewport with paper — but grow freely, never scroll-trap. */
+  min-block-size: 100dvh;
+  /* No fixed height, no overflow container, no touch-action. Deliberate. */
+}
+
+/* Every interactive element clears the 44px floor. */
+.sb-tappable {
+  min-inline-size: var(--sb-tap-min);
+  min-block-size: var(--sb-tap-min);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--sb-dur-instant) var(--sb-ease);
+}
+.sb-tappable:active { transform: scale(0.97); }
+.sb-tappable:focus-visible {
+  outline: none;
+  box-shadow: var(--sb-focus-ring);
+}
+
+/* ---- Board -------------------------------------------------------------- */
+.sb-board {
+  display: grid;
+  gap: 0;
+  background: var(--sb-paper-sunk);
+  border: var(--sb-rule-stroke) solid var(--sb-rule);
+  border-radius: var(--sb-radius);
+}
+
+.sb-cell {
+  inline-size: var(--sb-cell);
+  block-size: var(--sb-cell);
+  min-inline-size: var(--sb-cell-min);
+  min-block-size: var(--sb-cell-min);
+  border-inline-end: var(--sb-rule-stroke) solid var(--sb-rule);
+  border-block-end: var(--sb-rule-stroke) solid var(--sb-rule);
+  position: relative;
+}
+
+/* Track is drawn as SVG paths inside the cell. 8px, round caps, 45°/90° only. */
+.sb-track {
+  stroke: var(--sb-ink);
+  stroke-width: var(--sb-track-stroke);
+  stroke-linecap: var(--sb-track-cap);
+  fill: none;
+  transition: opacity var(--sb-dur-quick) var(--sb-ease);
+}
+.sb-track--given    { stroke: var(--sb-ink); opacity: 1; }
+.sb-track--terminal { stroke: var(--sb-line); }
+
+/* A given is immutable (FR-15) — signalled by a tick pattern, not just colour. */
+.sb-cell--given {
+  background:
+    repeating-linear-gradient(45deg,
+      transparent 0 3px,
+      color-mix(in srgb, var(--sb-ink) 7%, transparent) 3px 4px);
+  cursor: default;
+}
+
+/* The blocked mark. A deduction aid, never submitted. */
+.sb-blocked {
+  stroke: var(--sb-ink-soft);
+  stroke-width: 0.125rem;
+  opacity: 0.55;
+}
+
+/* ---- Counts ------------------------------------------------------------- */
+.sb-count {
+  font-family: var(--sb-font-num);
+  font-size: var(--sb-text-sm);
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 1.5rem;
+  padding: var(--sb-space-1) var(--sb-space-2);
+  border-radius: var(--sb-radius-pill);
+  transition: background var(--sb-dur-quick) var(--sb-ease),
+              color var(--sb-dur-quick) var(--sb-ease);
+}
+.sb-count--under {
+  font-weight: var(--sb-state-under-weight);
+  color: var(--sb-state-under-fg);
+}
+.sb-count--satisfied {
+  font-weight: var(--sb-state-satisfied-weight);
+  color: var(--sb-state-satisfied-fg);
+  background: var(--sb-state-satisfied-bg);
+  text-decoration: line-through;          /* shape cue #1 */
+  text-decoration-thickness: var(--sb-state-satisfied-rule);
+}
+.sb-count--over {
+  font-weight: var(--sb-state-over-weight);
+  color: var(--sb-state-over-fg);
+  background: var(--sb-state-over-bg);
+  border: var(--sb-state-over-border) double var(--sb-over); /* shape cue #2 */
+}
+.sb-count--over::after {                   /* shape cue #3 — the raised dot */
+  content: "";
+  position: absolute;
+  inline-size: var(--sb-state-over-dot);
+  block-size: var(--sb-state-over-dot);
+  border-radius: 50%;
+  background: var(--sb-over);
+  translate: 0 -0.75em;
+}
+
+/* ---- The train run — the signature moment ------------------------------- */
+.sb-route-settle {
+  animation: sb-settle var(--sb-dur-settle) var(--sb-ease) both;
+}
+@keyframes sb-settle {
+  from { stroke-dashoffset: 100; opacity: 0.4; }
+  to   { stroke-dashoffset: 0;   opacity: 1; }
+}
+
+.sb-train {
+  fill: var(--sb-line);
+  animation: sb-run var(--sb-dur-train) var(--sb-ease-train) both;
+}
+@keyframes sb-run {
+  from { offset-distance: 0%; }
+  to   { offset-distance: 100%; }
+}
+
+/* ---- Accessibility: honour reduced motion ------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sb-dur-settle: 1ms;
+    --sb-dur-train: 1ms;
+    --sb-dur-quick: 1ms;
+  }
+  .sb-route-settle,
+  .sb-train { animation-duration: 1ms; animation-iteration-count: 1; }
+  /* The route still resolves and the train still appears at the exit —
+     the outcome is never hidden from a player who opts out of motion. */
+}
+
+/* ---- Card / result ------------------------------------------------------ */
+.sb-card {
+  background: var(--sb-paper);
+  border-radius: var(--sb-radius);
+  box-shadow: var(--sb-shadow-card);
+  padding: var(--sb-space-6);
+}
+.sb-time {
+  font-family: var(--sb-font-num);
+  font-size: var(--sb-text-lg);
+  font-weight: var(--sb-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+.sb-label {
+  font-size: var(--sb-text-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--sb-tracking-caps);
+  color: var(--sb-ink-soft);
+}
+
+/* ---- Zero-states are designed, not blank (FR-42) ------------------------ */
+.sb-empty {
+  background: var(--sb-paper-sunk);
+  border: var(--sb-rule-stroke) dashed var(--sb-rule);
+  border-radius: var(--sb-radius);
+  padding: var(--sb-space-6);
+  text-align: center;
+  color: var(--sb-ink-soft);
+  font-size: var(--sb-text-sm);
+}

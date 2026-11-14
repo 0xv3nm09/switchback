@@ -1,0 +1,75 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "switchback",
+  "post": {
+    "dir": "dist/client",
+    "entrypoints": {
+      "default": {
+        "entry": "board.html",
+        "inline": true,
+        "height": "regular"
+      },
+      "game": {
+        "entry": "game.html",
+        "height": "tall"
+      },
+      "leaderboard": {
+        "entry": "leaderboard.html",
+        "height": "tall"
+      },
+      "archive": {
+        "entry": "archive.html",
+        "height": "tall"
+      }
+    }
+  },
+  "server": {
+    "dir": "dist/server",
+    "entry": "index.cjs"
+  },
+  "permissions": {
+    "redis": true,
+    "journeys": true,
+    "reddit": {
+      "enable": true,
+      "scope": "user",
+      "asUser": [
+        "SUBSCRIBE_TO_SUBREDDIT",
+        "SUBMIT_COMMENT"
+      ]
+    }
+  },
+  "scheduler": {
+    "tasks": {
+      "publish-daily-board": {
+        "endpoint": "/internal/scheduler/publish-daily-board",
+        "cron": "7 13 * * *"
+      },
+      "prebuild-boards": {
+        "endpoint": "/internal/scheduler/prebuild-boards",
+        "cron": "23 2 * * *"
+      }
+    }
+  },
+  "menu": {
+    "items": [
+      {
+        "label": "Switchback: publish today's board",
+        "description": "Manual backstop if the daily job did not fire",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/publish-now"
+      }
+    ]
+  },
+  "triggers": {
+    "onAppInstall": "/internal/triggers/on-app-install"
+  },
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "vite build"
+  },
+  "dev": {
+    "subreddit": "r/switchback_dev"
+  }
+}

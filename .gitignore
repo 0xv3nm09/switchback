@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.tsc/
+coverage/
+*.tsbuildinfo
+.env
+.DS_Store
+.devvit/
+dashboard.html
+*.heapsnapshot
