@@ -14,6 +14,7 @@
  */
 
 import { spawn } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -60,12 +61,16 @@ async function runWorker(workerIndex: number, workerCount: number, count: number
 
   const start = startDate();
   const failures: string[] = [];
+  const boards: Array<{ date: string; tier: string; ok: boolean; genMs: number }> = [];
   let checked = 0;
 
   for (let n = workerIndex; n < count; n += workerCount) {
     const date = addDays(start, n);
     const tier = tierForDate(date);
+    const failuresAtStart = failures.length;
+    const genStart = performance.now();
     const board = generateBoard({ date, size: tier.size, targetDifficulty: tier.difficulty });
+    const genMs = performance.now() - genStart;
     const pub = stripSolution(board);
 
     const unique = countSolutions(pub, 2);
@@ -93,18 +98,38 @@ async function runWorker(workerIndex: number, workerCount: number, count: number
     }
 
     checked += 1;
+    boards.push({ date, tier: tier.difficulty, ok: failuresAtStart === failures.length, genMs: Math.round(genMs) });
     if (checked % 25 === 0) process.stdout.write(`${JSON.stringify({ progress: checked })}\n`);
   }
 
-  process.stdout.write(`${JSON.stringify({ worker: workerIndex, checked, failures })}\n`);
+  process.stdout.write(`${JSON.stringify({ worker: workerIndex, checked, failures, boards })}\n`);
   return failures.length === 0 ? 0 : 1;
 }
 
 // ---------------------------------------------------------------------------
-// Parent mode: spawn workers, aggregate, summarize.
+// Parent mode: spawn workers, aggregate, write the evidence receipt.
 // ---------------------------------------------------------------------------
 
-async function runParent(count: number, workers: number): Promise<number> {
+interface BoardRecord { date: string; tier: string; ok: boolean; genMs: number }
+interface Evidence {
+  generated_at: string;
+  start_date: string;
+  count: number;
+  workers: number;
+  all_ok: boolean;
+  per_tier: Record<string, { count: number; ok: number }>;
+  duration_s: number;
+  p50_gen_ms: number;
+  p95_gen_ms: number;
+  failures: string[];
+}
+
+function writeEvidence(evidence: Evidence, outPath: string): void {
+  mkdirSync(path.dirname(outPath), { recursive: true });
+  writeFileSync(outPath, JSON.stringify(evidence, null, 2) + '\n');
+}
+
+async function runParent(count: number, workers: number, evidencePath: string): Promise<number> {
   const started = Date.now();
   console.log(`verify-generator: ${count} boards from ${startDate()}, ${workers} workers`);
 
@@ -120,7 +145,7 @@ async function runParent(count: number, workers: number): Promise<number> {
   const results = await Promise.all(
     children.map(
       ({ child, index, buffer }) =>
-        new Promise<{ index: number; checked: number; failures: string[] }>((resolve, reject) => {
+        new Promise<{ index: number; checked: number; failures: string[]; boards: BoardRecord[] }>((resolve, reject) => {
           child.stdout.on('data', (chunk: Buffer) => {
             const text = buffer + chunk.toString();
             const lines = text.split('\n');
@@ -130,7 +155,13 @@ async function runParent(count: number, workers: number): Promise<number> {
               try {
                 const msg = JSON.parse(line) as { progress?: number; checked?: number; failures?: string[] };
                 if (msg.progress) process.stdout.write('.');
-                if (msg.failures) resolve({ index, checked: msg.checked ?? 0, failures: msg.failures });
+                if (msg.failures)
+                  resolve({
+                    index,
+                    checked: msg.checked ?? 0,
+                    failures: msg.failures,
+                    boards: (msg.boards ?? []) as BoardRecord[],
+                  });
               } catch {
                 // partial line — ignore
               }
@@ -147,8 +178,33 @@ async function runParent(count: number, workers: number): Promise<number> {
 
   console.log('');
   const totalChecked = results.reduce((a, r) => a + r.checked, 0);
+  const allBoards = results.flatMap((r) => r.boards);
   const allFailures = results.flatMap((r) => r.failures);
   const seconds = Math.round((Date.now() - started) / 1000);
+
+  // The receipt: everything docs/RESULTS.md claims renders from this file.
+  const genSorted = [...allBoards.map((b) => b.genMs)].sort((a, b) => a - b);
+  const pct = (arr: number[], p: number): number => arr[Math.min(arr.length - 1, Math.floor(p * arr.length))] ?? 0;
+  const perTier: Record<string, { count: number; ok: number }> = {};
+  for (const b of allBoards) {
+    const t = (perTier[b.tier] ??= { count: 0, ok: 0 });
+    t.count += 1;
+    if (b.ok) t.ok += 1;
+  }
+  const evidence: Evidence = {
+    generated_at: new Date().toISOString(),
+    start_date: startDate(),
+    count: totalChecked,
+    workers,
+    all_ok: allFailures.length === 0 && totalChecked === count,
+    per_tier: perTier,
+    duration_s: seconds,
+    p50_gen_ms: Math.round(pct(genSorted, 0.5)),
+    p95_gen_ms: Math.round(pct(genSorted, 0.95)),
+    failures: allFailures,
+  };
+  writeEvidence(evidence, evidencePath);
+  console.log(`evidence written: ${evidencePath} (all_ok=${evidence.all_ok})`);
 
   if (allFailures.length > 0) {
     console.error(`FAILED — ${allFailures.length} problem(s) across ${totalChecked} boards in ${seconds}s:`);
@@ -170,5 +226,8 @@ if (workerFlag !== -1) {
   runWorker(index, workerCount, count).then((code) => process.exit(code));
 } else {
   const { count, workers } = parseArgs();
-  runParent(count, workers).then((code) => process.exit(code));
+  const evidenceFlag = argv.indexOf('--evidence');
+  const evidencePath =
+    evidenceFlag !== -1 ? argv[evidenceFlag + 1] : 'evidence/generator-latest.json';
+  runParent(count, workers, evidencePath).then((code) => process.exit(code));
 }

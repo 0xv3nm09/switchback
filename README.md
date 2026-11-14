@@ -53,12 +53,30 @@ Generation: a seeded random self-avoiding path draws the route, row and column c
 
 Journeys instrumentation is wired through a single façade that fires only on committed taps, and the app's scoring never depends on it. Journeys event delivery is allowlist-gated and activates after app review; on an unpublished app the events are expected to be dropped, which changes nothing for players.
 
+## Known gaps — documented not hidden
+
+**Journeys telemetry is instrumented but expected to emit nothing.** Devvit
+Journeys is GA, but its event stream is gated by a server-side allowlist
+that only opens after app review — and this hackathon explicitly asks
+entrants *not* to submit for publishing. Those two requirements cannot both
+be satisfied. The instrumentation is present and correct (commitment-only
+firing, no PII, the documented event model); streaks and leaderboards
+deliberately depend on our own Redis state instead, so nothing user-visible
+breaks when the events are dropped.
+
+**The local preview harness is compiled into the client bundle.** Appending
+`?preview=1` to a post URL shows a PREVIEW chip and seeded UI states. This
+is inert on the platform — the shipped server ignores every preview
+parameter and the shipped bundle contains no preview data paths (verified
+against the built artifact) — but it is dead code in production, kept
+because it makes the whole game QA-able in a browser. See
+[docs/visual-qa.md](./docs/visual-qa.md).
+
 ## Known limitations
 
 - The daily schedule assumes one subreddit installation; the cron publishes at 13:07 UTC with a moderator menu item as a manual backstop.
 - Leaderboards show the top 25 (capped at 250 stored); older entries beyond the cap are trimmed.
 - The hint runs the deductive solver per request; on a very full board it can take up to a few seconds.
-- Journeys receipts will not validate until the app is reviewed; the façade no-ops until then.
 - No audio, no push notifications, no player-authored boards — all deliberate v1 cuts.
 
 ## Roadmap

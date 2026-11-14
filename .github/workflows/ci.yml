@@ -1,0 +1,30 @@
+# The core guarantee — "every published board has exactly one solution" — is
+# asserted continuously here, not once on a laptop (REPO-SPEC Gap 3).
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      # The guarantee assertion. 200 consecutive boards across all three
+      # tiers, checked with the repo's own exhaustive solver; the full
+      # 1,000-board receipt lives in evidence/generator-latest.json.
+      - run: npm run gen:verify -- 200 --evidence evidence/generator-ci.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: generator-evidence
+          path: evidence/generator-ci.json

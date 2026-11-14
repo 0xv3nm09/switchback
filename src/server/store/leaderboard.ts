@@ -15,6 +15,10 @@ export type LeaderboardRow = { userId: string; timeMs: number };
 /** Records a verified time. Returns false when the write fails (DR-04). */
 export async function recordSolve(date: string, userId: string, timeMs: number): Promise<boolean> {
   try {
+    // First time wins: a replay must not overwrite the recorded score
+    // (fail-case 9), so check before writing.
+    const prior = await storedTime(date, userId);
+    if (prior !== null) return true;
     await redis.zAdd(keyFor(date), { member: userId, score: timeMs });
     await trim(date, LEADERBOARD_CAP);
     return true;

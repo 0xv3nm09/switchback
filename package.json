@@ -13,6 +13,7 @@
     "gen:verify": "node --import tsx scripts/verify-generator.ts",
     "dashboard": "node --import tsx scripts/generate-dashboard.ts",
     "preview": "npm run build && node --import tsx scripts/preview-server.ts",
+    "results": "node --import tsx scripts/render-results.ts",
     "upload": "devvit upload"
   },
   "dependencies": {

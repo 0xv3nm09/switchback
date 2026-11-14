@@ -8,3 +8,4 @@ coverage/
 .devvit/
 dashboard.html
 *.heapsnapshot
+evidence/generator-ci.json
