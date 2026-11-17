@@ -86,6 +86,14 @@ because it makes the whole game QA-able in a browser. See
 
 Player-authored boards with a review queue, a weekly mega-board, seasonal streak badges, and city-themed transit palettes.
 
+## Project records
+
+Rules compliance, submission runbook, decision records, changelog and the
+archived planning/review suite live in
+[`docs/`](./docs/COMPLIANCE.md) — start at
+[`docs/COMPLIANCE.md`](./docs/COMPLIANCE.md) and
+[`docs/SUBMISSION.md`](./docs/SUBMISSION.md).
+
 ## Licence
 
 MIT — see [LICENSE](./LICENSE).

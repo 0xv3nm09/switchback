@@ -137,26 +137,27 @@ function BoardApp({ initialDate }: { initialDate?: string | undefined }): JSX.El
         return;
       }
       firstCommittedTap();
-      let decidedNow = 0;
-      let boardTotal = 0;
       setMarks((prev) => {
-        const nextMark = nextInCycle(board, prev, cell);
         const next = new Map(prev);
-        next.set(key, nextMark);
-        // Progress telemetry reads the POST-update state and only ever moves
-        // forward — cycling back to empty must not re-fire a boundary (🟡 10).
-        decidedNow = [...next.values()].filter((m) => m.kind !== 'empty').length;
-        boardTotal = board.size * board.size - board.givens.length;
-        if (decidedNow > lastReported.current && decidedNow % 10 === 0) {
-          lastReported.current = decidedNow;
-          telemetry.progress(Math.min(1, decidedNow / boardTotal));
-        }
+        next.set(key, nextInCycle(board, prev, cell));
         return next;
       });
       setStatus(null); // a wrong-commit flag clears on the next edit (DR-02)
     },
     [board, firstCommittedTap],
   );
+
+  // Progress telemetry (🟡 audit 10): reads the settled mark count — never a
+  // stale pre-update value — and only ever moves forward, so cycling a
+  // square back to empty cannot re-fire a boundary.
+  const boardTotal = board ? board.size * board.size - board.givens.length : 0;
+  useEffect(() => {
+    if (!board || decisionCount === 0) return;
+    if (decisionCount > lastReported.current && decisionCount % 10 === 0) {
+      lastReported.current = decisionCount;
+      telemetry.progress(Math.min(1, decisionCount / boardTotal));
+    }
+  }, [board, decisionCount, boardTotal]);
 
   const onCommit = useCallback(async () => {
     if (!board || !allDecided) return;
