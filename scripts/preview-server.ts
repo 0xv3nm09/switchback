@@ -54,13 +54,25 @@ const MIME: Record<string, string> = {
 
 // --- Store behaviour (mirrors src/server/store/*) -------------------------
 
-function getOrGenerateBoard(date: string): Board {
-  const cached = boards.get(date);
+function difficultyOf(size: number): Board['difficulty'] {
+  if (size === 6) return 'easy';
+  if (size === 7) return 'medium';
+  return 'hard';
+}
+
+function getOrGenerateBoard(date: string, practice?: number): Board {
+  const key = practice ? `${date}:p${practice}` : date;
+  const cached = boards.get(key);
   if (cached) return cached;
   const tier = tierForDate(date);
-  const board = generateBoard({ date, size: tier.size, targetDifficulty: tier.difficulty });
-  boards.set(date, board);
-  chains.set(date, solveDeductively(stripSolution(board)).steps);
+  const size = practice ?? tier.size;
+  const board = generateBoard({
+    date,
+    size,
+    targetDifficulty: practice ? difficultyOf(size) : tier.difficulty,
+  });
+  boards.set(key, board);
+  chains.set(key, solveDeductively(stripSolution(board)).steps);
   return board;
 }
 
@@ -221,10 +233,12 @@ async function handleApi(req: IncomingMessage, res: ServerResponse, url: URL): P
   }
 
   if (req.method === 'POST' && url.pathname === '/api/start') {
-    const body = JSON.parse((await readBody(req)) || '{}') as { identity?: string };
+    const body = JSON.parse((await readBody(req)) || '{}') as { identity?: string; practice?: number };
     const user = body.identity ?? identity;
     if (!user) return json(res, { recorded: false });
-    const key = `${user}|${postDate}`;
+    const practiceRaw = Number(body.practice);
+    const practice = practiceRaw === 6 || practiceRaw === 7 || practiceRaw === 8 ? practiceRaw : undefined;
+    const key = `${user}|${postDate}${practice ? `:p${practice}` : ''}`;
     if (!starts.has(key)) starts.set(key, Date.now());
     json(res, { recorded: true });
     return;
@@ -232,11 +246,13 @@ async function handleApi(req: IncomingMessage, res: ServerResponse, url: URL): P
 
   if (req.method === 'POST' && url.pathname === '/api/verify') {
     const body = JSON.parse((await readBody(req)) || '{}') as {
-      placements?: Placement[]; elapsedMs?: number; date?: string; identity?: string;
+      placements?: Placement[]; elapsedMs?: number; date?: string; identity?: string; practice?: number;
     };
     const user = body.identity ?? identity;
     const date = body.date && isPuzzleDate(body.date) && body.date <= today ? body.date : postDate;
-    const board = getOrGenerateBoard(date);
+    const practiceRaw = Number(body.practice);
+    const practice = practiceRaw === 6 || practiceRaw === 7 || practiceRaw === 8 ? practiceRaw : undefined;
+    const board = getOrGenerateBoard(date, practice);
     const merged = mergedPlacements(board, body.placements ?? []);
     const route = isValidRoute(board.size, board.entry, board.exit, merged);
     if (!route.ok) return json(res, { solved: false, recorded: false, reason: route.reason });
@@ -252,14 +268,14 @@ async function handleApi(req: IncomingMessage, res: ServerResponse, url: URL): P
     let total: number | undefined;
 
     if (user) {
-      const start = starts.get(`${user}|${date}`);
+      const start = starts.get(`${user}|${date}${practice ? `:p${practice}` : ''}`);
       if (start !== undefined) timeMs = Math.max(0, Date.now() - start);
       else notRecordedBecause = 'no-start';
     } else {
       notRecordedBecause = 'anonymous';
     }
 
-    if (user && isToday) {
+    if (user && isToday && !practice) {
       const rows = [...(leaderboard.get(date) ?? [])].sort((a, b) => a.timeMs - b.timeMs);
       const mine = rows.find((r) => r.userId === user);
       if (mine) {
@@ -280,11 +296,11 @@ async function handleApi(req: IncomingMessage, res: ServerResponse, url: URL): P
         }
       }
     } else if (!isToday && notRecordedBecause === undefined) {
-      notRecordedBecause = 'archive';
+      notRecordedBecause = practice ? 'practice' : 'archive';
     }
 
     let streak: number | undefined;
-    if (user) {
+    if (user && !practice) {
       markSolved(user, date);
       streak = currentStreak(user, postDate);
     }
@@ -303,17 +319,37 @@ async function handleApi(req: IncomingMessage, res: ServerResponse, url: URL): P
   }
 
   if (req.method === 'POST' && url.pathname === '/api/hint') {
-    const body = JSON.parse((await readBody(req)) || '{}') as { marks?: SubmittedMark[]; date?: string };
+    const body = JSON.parse((await readBody(req)) || '{}') as { marks?: SubmittedMark[]; date?: string; practice?: number };
     const date = body.date && isPuzzleDate(body.date) && body.date <= today ? body.date : postDate;
-    const board = getOrGenerateBoard(date);
+    const practiceRaw = Number(body.practice);
+    const practice = practiceRaw === 6 || practiceRaw === 7 || practiceRaw === 8 ? practiceRaw : undefined;
+    const board = getOrGenerateBoard(date, practice);
     json(res, { hint: nextStep(stripSolution(board), body.marks ?? []) });
     return;
   }
 
   if (req.method === 'GET' && url.pathname === '/api/chain') {
     const date = q.get('date') ?? postDate;
+    const practiceRaw = Number(q.get('practice'));
+    const practice = practiceRaw === 6 || practiceRaw === 7 || practiceRaw === 8 ? practiceRaw : undefined;
+    const board = getOrGenerateBoard(date, practice);
+    const key = practice ? `${date}:p${practice}` : date;
+    json(res, { steps: chains.get(key) ?? solveDeductively(stripSolution(board)).steps });
+    return;
+  }
+
+  if (req.method === 'GET' && url.pathname === '/api/yesterday') {
+    const date = addDays(postDate, -1);
     const board = getOrGenerateBoard(date);
-    json(res, { steps: chains.get(date) ?? solveDeductively(stripSolution(board)).steps });
+    const rows = [...(leaderboard.get(date) ?? [])].map((r) => r.timeMs).sort((a, b) => a - b);
+    const medianMs = rows.length > 0 ? rows[Math.floor(rows.length / 2)] : undefined;
+    json(res, {
+      date,
+      difficulty: board.difficulty,
+      size: board.size,
+      solution: board.solution,
+      ...(medianMs !== undefined ? { medianMs, solvers: rows.length } : {}),
+    });
     return;
   }
 

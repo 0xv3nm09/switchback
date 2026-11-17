@@ -16,7 +16,9 @@ export const startRoutes = new Hono();
 startRoutes.post('/start', async (c) => {
   const userId = context.userId;
   if (!userId) return c.json({ recorded: false } satisfies StartResponse);
+  const body = await c.req.json<{ practice?: number }>().catch(() => ({}) as { practice?: number });
+  const practice = body.practice === 6 || body.practice === 7 || body.practice === 8 ? body.practice : undefined;
   const date = requestPuzzleDate(undefined);
-  const recorded = await setStartIfAbsent(userId, date);
+  const recorded = await setStartIfAbsent(userId, date, practice);
   return c.json({ recorded } satisfies StartResponse);
 });

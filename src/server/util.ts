@@ -42,8 +42,8 @@ export function tierOfDate(date: PuzzleDate): { difficulty: Board['difficulty'];
   return tierForDate(date);
 }
 
-export async function loadBoard(date: PuzzleDate): Promise<Board | null> {
-  return getBoard(date);
+export async function loadBoard(date: PuzzleDate, practice?: number): Promise<Board | null> {
+  return getBoard(date, practice);
 }
 
 export function publicOf(board: Board): PublicBoard {

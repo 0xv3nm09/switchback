@@ -70,4 +70,4 @@ export type DeductionStep = {
 };
 
 /** Why a leaderboard write did not happen. Always told honestly (FR-43, DR-04). */
-export type NotRecordedReason = 'anonymous' | 'no-start' | 'below-floor' | 'archive' | 'storage-failed';
+export type NotRecordedReason = 'anonymous' | 'no-start' | 'below-floor' | 'archive' | 'practice' | 'storage-failed';

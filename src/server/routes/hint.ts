@@ -13,9 +13,9 @@ import { loadBoard, publicOf, requestPuzzleDate } from '../util.js';
 export const hintRoutes = new Hono();
 
 hintRoutes.post('/hint', async (c) => {
-  const { marks, date: explicit } = await c.req.json<HintRequest>();
+  const { marks, date: explicit, practice } = await c.req.json<HintRequest>();
   const date = requestPuzzleDate(explicit);
-  const board = await loadBoard(date);
+  const board = await loadBoard(date, practice);
   if (!board) return c.json({ hint: null } satisfies HintResponse);
 
   const hint = nextStep(publicOf(board), marks ?? []);

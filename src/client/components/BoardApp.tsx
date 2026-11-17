@@ -17,6 +17,10 @@ import { Empty } from './Empty.js';
 
 type Phase = 'loading' | 'ready' | 'verifying' | 'resolved';
 
+const PRACTICE_SIZES = [6, 7, 8] as const;
+const sizeName = (size: number): string =>
+  size === 6 ? 'easy 6×6' : size === 7 ? 'medium 7×7' : 'hard 8×8';
+
 /** The game loop (§5.2): loading → ready → playing (local) → verifying →
  * resolved (train, result card). Editing after a wrong commit just keeps
  * playing — nothing is cleared, nothing is penalised (DR-02). */
@@ -30,8 +34,15 @@ function BoardApp({ initialDate }: { initialDate?: string | undefined }): JSX.El
   const [resolvedRoute, setResolvedRoute] = useState<string | null>(null);
   const [tapped, setTapped] = useState(false);
   const [now, setNow] = useState(() => Date.now());
+  const [fetchTick, setFetchTick] = useState(0);
+  const [fetchFailed, setFetchFailed] = useState(false);
+  // Practice: same date, other tier — outside the day's leaderboard and streak.
+  const [practice, setPractice] = useState<number | null>(null);
+  // B1: a flawless solve uses no hints and commits nothing wrong.
+  const [stats, setStats] = useState<{ hints: number; wrong: number }>({ hints: 0, wrong: 0 });
   const startedAt = useRef<number | null>(null);
   const firstTapFired = useRef(false);
+  const lastReported = useRef(0); // telemetry progress only moves forward (🟡 audit 10)
 
   const [preview] = useState<PreviewConfig>(() => parsePreview(location.search));
   const board: PublicBoard | null = boardResp?.board ?? null;
@@ -60,8 +71,17 @@ function BoardApp({ initialDate }: { initialDate?: string | undefined }): JSX.El
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      const res = await api.board(initialDate ?? 'today', preview);
+      const res = await api.board(initialDate ?? 'today', preview, practice ?? undefined);
       if (cancelled) return;
+      // A fresh fetch is a fresh board — never carry marks across sizes.
+      setMarks(new Map());
+      setResolvedRoute(null);
+      setResult(null);
+      setStatus(null);
+      setTapped(false);
+      firstTapFired.current = false;
+      startedAt.current = null;
+      autoCommitted.current = false;
       setBoardResp(res);
       setPhase('ready');
       telemetry.appReady();
@@ -71,14 +91,15 @@ function BoardApp({ initialDate }: { initialDate?: string | undefined }): JSX.El
         startedAt.current = Date.now() - 90_000; // plausible elapsed time
         setTapped(true);
       }
-      if (!res) {
-        setStatus({ text: 'The board could not be loaded. Pull down to refresh the feed.', tone: 'error' });
+      setFetchFailed(res === null);
+      if (res === null) {
+        setStatus({ text: 'The board could not be loaded.', tone: 'error' });
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [initialDate, preview]);
+  }, [initialDate, preview, practice, fetchTick]);
 
   // A periodic tick so the timer line stays honest while playing.
   useEffect(() => {
@@ -96,9 +117,9 @@ function BoardApp({ initialDate }: { initialDate?: string | undefined }): JSX.El
     setTapped(true);
     // Journey.Start on the first explicit, committed tap (FR-29); the server
     // stamps the completion-time anchor on the same event (§5.3).
-    if (!anonymous) void api.start(preview);
+    if (!anonymous) void api.start(preview, practice ?? undefined);
     telemetry.journeyStart();
-  }, [anonymous, preview]);
+  }, [anonymous, preview, practice]);
 
   const onTapCell = useCallback(
     (cell: { r: number; c: number }) => {
@@ -116,18 +137,25 @@ function BoardApp({ initialDate }: { initialDate?: string | undefined }): JSX.El
         return;
       }
       firstCommittedTap();
+      let decidedNow = 0;
+      let boardTotal = 0;
       setMarks((prev) => {
+        const nextMark = nextInCycle(board, prev, cell);
         const next = new Map(prev);
-        next.set(key, nextInCycle(board, prev, cell));
+        next.set(key, nextMark);
+        // Progress telemetry reads the POST-update state and only ever moves
+        // forward — cycling back to empty must not re-fire a boundary (🟡 10).
+        decidedNow = [...next.values()].filter((m) => m.kind !== 'empty').length;
+        boardTotal = board.size * board.size - board.givens.length;
+        if (decidedNow > lastReported.current && decidedNow % 10 === 0) {
+          lastReported.current = decidedNow;
+          telemetry.progress(Math.min(1, decidedNow / boardTotal));
+        }
         return next;
       });
       setStatus(null); // a wrong-commit flag clears on the next edit (DR-02)
-      if (boardResp && decisionCount % 10 === 9) {
-        const total = board.size * board.size - board.givens.length;
-        telemetry.progress(Math.min(1, (decisionCount + 1) / total));
-      }
     },
-    [board, boardResp, decisionCount, firstCommittedTap],
+    [board, firstCommittedTap],
   );
 
   const onCommit = useCallback(async () => {
@@ -142,6 +170,7 @@ function BoardApp({ initialDate }: { initialDate?: string | undefined }): JSX.El
       placements,
       ...(elapsedMs !== undefined ? { elapsedMs } : {}),
       ...(boardResp?.mode === 'archive' ? { date } : {}),
+      ...(practice ? { practice } : {}),
     };
     const res = await api.verify(req, preview);
     if (res === null) {
@@ -151,6 +180,7 @@ function BoardApp({ initialDate }: { initialDate?: string | undefined }): JSX.El
     }
     if (!res.solved) {
       setPhase('ready');
+      setStats((s) => ({ ...s, wrong: s.wrong + 1 }));
       const lines = res.offendingLines ?? [];
       const lineText = lines
         .slice(0, 3)
@@ -177,7 +207,7 @@ function BoardApp({ initialDate }: { initialDate?: string | undefined }): JSX.El
     setResult(res);
     telemetry.journeyEnd(true, res.timeMs ?? elapsedMs);
     setPhase('resolved');
-  }, [board, marks, allDecided, boardResp, date, preview]);
+  }, [board, marks, allDecided, boardResp, date, preview, practice]);
 
   // state=result: seed, then run the commit → train → result path on its own.
   const autoCommitted = useRef(false);
@@ -190,18 +220,43 @@ function BoardApp({ initialDate }: { initialDate?: string | undefined }): JSX.El
 
   const onHint = useCallback(async () => {
     if (!board) return;
-    const res = await api.hint([...marks.entries()].map(([k, m]) => ({ cell: cellOf(k), mark: m })), boardResp?.mode === 'archive' ? date : undefined, preview);
+    const res = await api.hint(
+      [...marks.entries()].map(([k, m]) => ({ cell: cellOf(k), mark: m })),
+      boardResp?.mode === 'archive' ? date : undefined,
+      preview,
+      practice ?? undefined,
+    );
     if (res === null) {
       setStatus({ text: 'No hint available right now.', tone: 'info' });
       return;
     }
     telemetry.hintTaken();
+    setStats((s) => ({ ...s, hints: s.hints + 1 }));
     setStatus({ text: res.hint ? res.hint.because : 'Nothing decidable from here — check your current pieces.', tone: 'hint' });
-  }, [board, marks, boardResp, date, preview]);
+  }, [board, marks, boardResp, date, preview, practice]);
 
   if (!board) {
+    // Loading and failure are different states with different words — a
+    // judge already on the post must never be told to go find the post.
+    if (phase === 'loading') {
+      return (
+        <div className="sb-root sb-frame">
+          <Empty title="Loading today's board…" />
+        </div>
+      );
+    }
+    if (fetchFailed) {
+      return (
+        <div className="sb-root sb-frame">
+          <Empty title="The board could not be loaded." body="Check your connection and try again." />
+          <button type="button" className="sb-button sb-button--primary" onClick={() => setFetchTick((t) => t + 1)}>
+            Retry
+          </button>
+        </div>
+      );
+    }
     return (
-      <div className="sb-frame">
+      <div className="sb-root sb-frame">
         <Empty title="Today's board is on its way." body="Open the latest post in the subreddit to play." />
       </div>
     );
@@ -213,9 +268,15 @@ function BoardApp({ initialDate }: { initialDate?: string | undefined }): JSX.El
     setResolvedRoute(null);
     setPhase('ready');
     setStatus(null);
+    setStats({ hints: 0, wrong: 0 });
     firstTapFired.current = false;
     startedAt.current = null;
     setTapped(false);
+  };
+
+  const switchBoard = (size: number | null): void => {
+    setPractice(size);
+    setFetchTick((t) => t + 1); // refetch (clears marks via the fetch effect)
   };
 
   const weekday = new Date(`${board.date}T00:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' });
@@ -230,9 +291,10 @@ function BoardApp({ initialDate }: { initialDate?: string | undefined }): JSX.El
           {weekday} {board.date}
           {boardResp?.streak !== null && boardResp?.streak !== undefined ? ` · streak ${boardResp.streak}` : ''}
           {boardResp?.mode === 'archive' ? ' · archive' : ''}
+          {boardResp?.mode === 'practice' ? ' · practice' : ''}
         </span>
         <span className="sb-actions">
-          {mode === 'inline' ? (
+          {mode === 'inline' && boardResp?.mode !== 'practice' ? (
             <button
               type="button"
               className="sb-button"
@@ -245,7 +307,9 @@ function BoardApp({ initialDate }: { initialDate?: string | undefined }): JSX.El
       </div>
 
       {mode === 'inline' ? (
-        <p className="sb-tagline">The daily transit puzzle — everyone on Reddit plays the same board.</p>
+        boardResp?.mode !== 'practice' ? (
+          <p className="sb-tagline">The daily transit puzzle — everyone on Reddit plays the same board.</p>
+        ) : null
       ) : (
         <HomeHero board={board} streak={boardResp?.streak ?? null} solvedAlready={boardResp?.solvedAlready ?? false} />
       )}
@@ -254,7 +318,11 @@ function BoardApp({ initialDate }: { initialDate?: string | undefined }): JSX.El
 
       {phase !== 'resolved' ? (
         <>
-          <p className={`sb-cue${status?.tone === 'error' ? ' sb-cue--error' : status?.tone === 'hint' ? ' sb-cue--hint' : ''}`}>
+          <p
+            className={`sb-cue${status?.tone === 'error' ? ' sb-cue--error' : status?.tone === 'hint' ? ' sb-cue--hint' : ''}`}
+            role="status"
+            aria-live={status?.tone === 'error' ? 'assertive' : 'polite'}
+          >
             {status
               ? status.text
               : !tapped
@@ -275,8 +343,39 @@ function BoardApp({ initialDate }: { initialDate?: string | undefined }): JSX.El
       ) : null}
 
       {phase === 'resolved' && result ? (
-        <ResultCard result={result} clientTimeMs={startedAt.current !== null ? now - startedAt.current : 0} date={date} onReplayBoard={playAgain} />
+        <ResultCard
+          result={result}
+          clientTimeMs={startedAt.current !== null ? now - startedAt.current : 0}
+          date={date}
+          board={board}
+          placements={[...marks.entries()]
+            .filter(([, m]) => m.kind === 'piece' && m.piece)
+            .map(([k, m]) => ({ cell: cellOf(k), piece: m.kind === 'piece' && m.piece ? m.piece : 'H' }))}
+          hintsUsed={stats.hints}
+          streak={boardResp?.streak ?? null}
+          practice={practice}
+          onReplayBoard={playAgain}
+        />
       ) : null}
+
+      {boardResp?.mode !== 'practice' ? (
+        <div className="sb-practice">
+          <span className="sb-label">try another tier</span>
+          <div className="sb-practicerow">
+            {PRACTICE_SIZES.filter((s) => s !== board.size).map((s) => (
+              <button key={s} type="button" className="sb-button" onClick={() => switchBoard(s)}>
+                {sizeName(s)}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="sb-practice">
+          <button type="button" className="sb-button" onClick={() => switchBoard(null)}>
+            Back to today's board
+          </button>
+        </div>
+      )}
     </div>
   );
 }

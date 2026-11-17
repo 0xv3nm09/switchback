@@ -1,7 +1,7 @@
 import type { JSX } from 'react';
 import { PIECE_PORTS, N, E, S, W, compatiblePieces } from '../../shared/pieces.js';
 import type { NeighbourState } from '../../shared/pieces.js';
-import type { Mark, Piece, PublicBoard } from '../../shared/types.js';
+import type { Cell, Mark, Piece, PublicBoard } from '../../shared/types.js';
 import type { DeductionStep } from '../../shared/types.js';
 import type { VerifyResponse } from '../../shared/api.js';
 
@@ -353,3 +353,37 @@ function CountPill({ x, y, state, count }: { x: number; y: number; state: CountS
 
 export type Hint = DeductionStep;
 export type VerifyResult = VerifyResponse;
+
+/**
+ * A non-interactive miniature of a finished route (A3: yesterday's board on
+ * the result card). No counts, no hit targets — a picture, not a puzzle.
+ */
+export function MiniRoute({
+  size,
+  placements,
+  entry,
+  exit,
+}: {
+  size: number;
+  placements: Array<{ cell: Cell; piece: Piece }>;
+  entry: Cell;
+  exit: Cell;
+}): JSX.Element {
+  const paths = placements.map((p, i) => {
+    const { x, y } = cellOrigin(size, p.cell);
+    return <path key={i} className="sb-track" d={piecePath(p.piece, x, y)} />;
+  });
+  const entryO = cellOrigin(size, entry);
+  const exitO = cellOrigin(size, exit);
+  return (
+    <svg className="sb-grid" viewBox={`0 0 ${size * CELL} ${size * CELL}`} role="img" aria-label={`finished route, ${size} by ${size}`}>
+      {paths}
+      <g className="sb-track sb-track--terminal">
+        <line x1={entryO.x} y1={entryO.y + CELL / 2} x2={entryO.x - 18} y2={entryO.y + CELL / 2} />
+        <circle cx={entryO.x - 20} cy={entryO.y + CELL / 2} r={6} />
+        <line x1={exitO.x + CELL / 2} y1={exitO.y + CELL} x2={exitO.x + CELL / 2} y2={exitO.y + CELL + 18} />
+        <circle cx={exitO.x + CELL / 2} cy={exitO.y + CELL + 20} r={6} />
+      </g>
+    </svg>
+  );
+}

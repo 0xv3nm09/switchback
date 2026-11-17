@@ -13,10 +13,12 @@ export const chainRoutes = new Hono();
 
 chainRoutes.get('/chain', async (c) => {
   const date = requestPuzzleDate(c.req.query('date'));
+  const practiceRaw = Number(c.req.query('practice'));
+  const practice = practiceRaw === 6 || practiceRaw === 7 || practiceRaw === 8 ? practiceRaw : undefined;
   const cached = await getChain(date);
-  if (cached) return c.json({ steps: cached } satisfies ChainResponse);
+  if (cached && !practice) return c.json({ steps: cached } satisfies ChainResponse);
 
-  const board = await loadBoard(date);
+  const board = await loadBoard(date, practice);
   if (!board) return c.json({ steps: [] } satisfies ChainResponse);
   const steps = solveDeductively(publicOf(board)).steps;
   void setChain(date, steps); // best effort cache for next time

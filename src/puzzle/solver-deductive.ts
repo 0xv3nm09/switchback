@@ -487,13 +487,13 @@ function placementsOf(ctx: Ctx): Array<{ cell: Cell; piece: (typeof PIECES)[numb
 }
 
 function solveCtx(ctx: Ctx, allowLookahead: boolean): DeductiveResult & { contradiction: boolean } {
-  let __iters = 0;
+  let guardSteps = 0;
   const cspCalls = { nodes: LOOKAHEAD_NODE_POOL };
   const steps: DeductionStep[] = [];
   let contradiction = false;
   let stalled = false;
   for (;;) {
-    if (++__iters > 5000) { stalled = true; break; } // bookkeeping invariant — cannot happen
+    if (++guardSteps > 5000) { stalled = true; break; } // safety valve — reachable only if bookkeeping breaks
     if (!consistent(ctx) || !derive(ctx)) {
       contradiction = true;
       break;

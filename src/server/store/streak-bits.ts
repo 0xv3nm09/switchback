@@ -57,3 +57,19 @@ export function crossesYear(puzzleDate: PuzzleDate, asOf: PuzzleDate): boolean {
 export function previousDay(date: PuzzleDate): PuzzleDate {
   return addDays(date, -1);
 }
+
+/**
+ * Decode a Redis-stored bitfield into per-day booleans. Input is BYTES (a
+ * Buffer/Uint8Array), never a decoded string — bitfields are binary, and a
+ * UTF-8 string decode shifts or destroys every byte >= 0x80 (eight
+ * consecutive solved days is 0xFF, so this breaks exactly the best
+ * streaks). Bit order is Redis's standard MSB-first within each byte, which
+ * is what `bitfield set u1 #idx` writes.
+ */
+export function parseBits(bytes: ArrayLike<number>, size: number): boolean[] {
+  const bits = new Array<boolean>(size).fill(false);
+  for (let i = 0; i < size && i < bytes.length * 8; i++) {
+    bits[i] = ((bytes[i >> 3] >> (7 - (i & 7))) & 1) === 1;
+  }
+  return bits;
+}

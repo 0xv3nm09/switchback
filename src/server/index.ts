@@ -10,6 +10,7 @@ import { leaderboardRoutes } from './routes/leaderboard.js';
 import { archiveRoutes } from './routes/archive.js';
 import { startRoutes } from './routes/start.js';
 import { engagementRoutes } from './routes/engagement.js';
+import { yesterdayRoutes } from './routes/yesterday.js';
 import { internalRoutes } from './internal/index.js';
 
 const app = new Hono();
@@ -22,6 +23,7 @@ app.route('/api', leaderboardRoutes);
 app.route('/api', archiveRoutes);
 app.route('/api', startRoutes);
 app.route('/api', engagementRoutes);
+app.route('/api', yesterdayRoutes);
 app.route('/internal', internalRoutes);
 
 app.onError((err, c) => {

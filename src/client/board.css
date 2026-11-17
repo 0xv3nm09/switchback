@@ -353,3 +353,16 @@
   color: var(--sb-line);
   text-transform: uppercase;
 }
+
+/* ---- Practice tiers (A2): same date, other tier, outside scoring --------- */
+.sb-practice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sb-space-2);
+  align-items: start;
+}
+.sb-practicerow {
+  display: flex;
+  gap: var(--sb-space-2);
+  flex-wrap: wrap;
+}

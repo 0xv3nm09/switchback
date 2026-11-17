@@ -72,6 +72,10 @@ workaround we shipped, and what would have prevented it.
   hackathon entrants or document clearly, in the getting-started docs, that
   Journeys emits nothing for unpublished apps — the current state reads as a
   working integration until you test receipts.
+- **Update (Nov 18).** 0.15.4 now ships `@devvit/analytics` (client, server,
+  and an undocumented test helper). Wiring is deferred until the pinned
+  0.15.3 baseline is playtested on devices — a platform bump four days of
+  build-time before the freeze is its own risk (fail-case 13).
 
 ## 4. The devvit Vite plugin rejects every command except `vite build`
 

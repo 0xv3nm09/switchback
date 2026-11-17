@@ -23,16 +23,17 @@ import {
  * computes the completion time from the server-stamped first tap, and
  * writes leaderboard and streak — degrading honestly on storage failure
  * (DR-04). Archive solves set the streak bit but never touch the day's
- * leaderboard (FR-26).
+ * leaderboard (FR-26). Practice boards touch neither.
  */
 export const verifyRoutes = new Hono();
 
 verifyRoutes.post('/verify', async (c) => {
   const req = c.req.json<VerifyRequest>();
-  const { placements, elapsedMs, date: explicit } = await req;
+  const { placements, elapsedMs, date: explicit, practice } = await req;
   const date = requestPuzzleDate(explicit);
-  const board = await loadBoard(date);
-  if (!board) return c.json({ solved: false, recorded: false, reason: 'counts' } satisfies VerifyResponse, 404);
+  const board = await loadBoard(date, practice);
+  if (!board)
+    return c.json({ solved: false, recorded: false, reason: 'no-board' } satisfies VerifyResponse, 404);
 
   // --- Correctness: server-side, authoritative (FR-18 / T-18) ---
   const merged = mergedPlacements(board, placements);
@@ -52,7 +53,7 @@ verifyRoutes.post('/verify', async (c) => {
 
   // --- Solved. Time, leaderboard, streak. ---
   const userId = context.userId;
-  const today = isTodayGame(explicit);
+  const today = !practice && isTodayGame(explicit);
 
   let timeMs = elapsedMs;
   let recorded = false;
@@ -61,7 +62,7 @@ verifyRoutes.post('/verify', async (c) => {
   let total: number | undefined;
 
   if (userId) {
-    const start = await getStart(userId, date);
+    const start = await getStart(userId, date, practice);
     if (start !== null) {
       timeMs = Math.max(0, Date.now() - start);
     } else {
@@ -69,7 +70,7 @@ verifyRoutes.post('/verify', async (c) => {
       notRecordedBecause = 'no-start';
       // Best effort: treat this verify as the first committed tap so later
       // replays of the same day still measure properly.
-      await setStartIfAbsent(userId, date);
+      await setStartIfAbsent(userId, date, practice);
     }
   } else {
     notRecordedBecause = 'anonymous';
@@ -104,14 +105,15 @@ verifyRoutes.post('/verify', async (c) => {
       }
     }
   } else if (!today && notRecordedBecause === undefined) {
-    notRecordedBecause = 'archive';
+    notRecordedBecause = practice ? 'practice' : 'archive';
   }
 
   // --- Streak: every verified solve sets its puzzle-date bit (FR-22, T-22),
-  // today or archive alike, leaderboard recorded or not. ---
+  // today or archive alike, leaderboard recorded or not. Practice solves set
+  // nothing — the streak counts the day's own board, not warm-ups. ---
   let streak: number | undefined;
   let streakRecorded = false;
-  if (userId) {
+  if (userId && !practice) {
     streakRecorded = await markSolved(userId, date);
     streak = await currentStreak(userId, postPuzzleDate());
   }

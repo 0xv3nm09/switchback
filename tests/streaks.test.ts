@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { currentStreakFromBits, bitIndexFor } from '../src/server/store/streak-bits.js';
+import { currentStreakFromBits, bitIndexFor, parseBits } from '../src/server/store/streak-bits.js';
 import { dayOfYearIndex, addDays } from '../src/shared/dates.js';
 
 /** Helper: a set of solved dates → bit arrays for the two years. */
@@ -82,5 +82,42 @@ describe('current streak walk (FR-22 / T-22)', () => {
     // ends 2027-01-05
     const { bits, prevBits } = bitsFor(2027, dates);
     expect(currentStreakFromBits(bits, prevBits, dayOfYearIndex('2027-01-05'))).toBe(12);
+  });
+});
+
+describe('parseBits — the Redis bitfield decode seam', () => {
+  it('decodes 0xFF as eight consecutive solved days', () => {
+    // Eight consecutive solved days is 0xFF — the exact pattern the audit
+    // warned a UTF-8 string decode would corrupt.
+    const bits = parseBits([0xff], 8);
+    expect(bits).toEqual([true, true, true, true, true, true, true, true]);
+  });
+
+  it('decodes MSB-first bit order within each byte', () => {
+    expect(parseBits([0b10000000], 8)[0]).toBe(true);
+    expect(parseBits([0b00000001], 8)[7]).toBe(true);
+    expect(parseBits([0b00000001], 8)[0]).toBe(false);
+  });
+
+  it('decodes across byte boundaries', () => {
+    // bits 7 and 8 set = bytes 0b00000001, 0b10000000
+    const bits = parseBits([0b00000001, 0b10000000], 16);
+    expect(bits[7]).toBe(true);
+    expect(bits[8]).toBe(true);
+    expect(bits[0]).toBe(false);
+    expect(bits[15]).toBe(false);
+  });
+
+  it('treats a missing buffer as all-unsolved', () => {
+    expect(parseBits([], 10)).toEqual(new Array(10).fill(false));
+  });
+
+  it('matches what markSolved writes via bitfield set u1', () => {
+    // Write pattern equivalent: day index 9 set → byte 1 (0b01000000).
+    const bytes = new Uint8Array(2);
+    bytes[9 >> 3] = 1 << (7 - (9 & 7));
+    const bits = parseBits(bytes, 16);
+    expect(bits[9]).toBe(true);
+    expect(currentStreakFromBits(bits, new Array(365).fill(false), 9)).toBe(1);
   });
 });

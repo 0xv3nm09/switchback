@@ -62,7 +62,10 @@ entrants *not* to submit for publishing. Those two requirements cannot both
 be satisfied. The instrumentation is present and correct (commitment-only
 firing, no PII, the documented event model); streaks and leaderboards
 deliberately depend on our own Redis state instead, so nothing user-visible
-breaks when the events are dropped.
+breaks when the events are dropped. (0.15.4 shipped the missing
+`@devvit/analytics` module on Nov 16 — wiring it is deferred until this
+0.15.3 baseline is playtested on devices, since a platform bump mid-build
+is its own risk.)
 
 **The local preview harness is compiled into the client bundle.** Appending
 `?preview=1` to a post URL shows a PREVIEW chip and seeded UI states. This

@@ -19,9 +19,10 @@ export async function publishBoardForDate(date: string, titleDate = date): Promi
   const tier = tierForDate(date);
   const board = await getOrGenerateBoard(date, tier);
   // Cache the deduction chain so /api/chain never re-solves in a request.
-  const chain = await getChain(date);
-  if (!chain) {
-    void setChain(date, solveDeductively(publicOf(board)).steps);
+  // Awaited: the cron has the budget, and a dropped write silently removes
+  // the result card's teaching moment (🔴 audit 4).
+  if (!(await getChain(date))) {
+    await setChain(date, solveDeductively(publicOf(board)).steps);
   }
 
   const post = await reddit.submitCustomPost({

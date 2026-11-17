@@ -19,10 +19,17 @@ boardRoutes.get('/board/:date{[0-9-]{10}|today}', async (c) => {
   const param = c.req.param('date');
   const postDate = postPuzzleDate();
   const date = param && param !== 'today' && isPuzzleDate(param) && param <= todayUtc() ? param : postDate;
-  const mode: 'today' | 'archive' = date === postDate ? 'today' : 'archive';
+  // ?practice=6|7|8 — same date, other tier, outside leaderboard and streak.
+  const practiceRaw = Number(c.req.query('practice'));
+  const practice = practiceRaw === 6 || practiceRaw === 7 || practiceRaw === 8 ? practiceRaw : undefined;
+  const mode: 'today' | 'archive' | 'practice' = practice
+    ? 'practice'
+    : date === postDate
+      ? 'today'
+      : 'archive';
 
   const tier = tierOfDate(date);
-  const board = await loadBoard(date).then((b) => b ?? getOrGenerateBoard(date, tier));
+  const board = await loadBoard(date, practice).then((b) => b ?? getOrGenerateBoard(date, tier, practice));
 
   const userId = context.userId;
   const streak = userId ? await currentStreak(userId, todayUtc()) : null;

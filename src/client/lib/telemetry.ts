@@ -1,17 +1,18 @@
 /**
  * Journeys telemetry façade (FR-29, FR-30).
  *
- * HONEST STATUS, stated plainly (the README says the same): the Journeys
- * client module (`@devvit/analytics/client/reddit`) is not part of the
- * public 0.15.3 npm surface — the telemetry plugin exists on the platform
- * but is allowlist-gated and activated after app review, which the
- * hackathon asks us not to seek. So this façade is the instrumentation
- * seam: every call site is already commitment-only (tap `click` events,
- * never `mousedown`/`touchstart`), `Journey.Start` fires on the first
- * explicit user tap, no PII is passed, and NOTHING in the app depends on
- * it (FR-30) — streaks and leaderboards are computed from our own Redis
- * state. When the module becomes available, `emit` forwards to it and
- * nothing else changes.
+ * HONEST STATUS, stated plainly (the README says the same): on our pinned
+ * 0.15.3 the Journeys client module (`@devvit/analytics/client/reddit`) is
+ * not on the public npm surface, and the telemetry stream is allowlist-gated
+ * until app review — which the hackathon asks us not to seek. 0.15.4 (Nov 16)
+ * ships the module; wiring it means a platform bump, which is fail-case 13
+ * mid-build — deferred until the 0.15.3 baseline is playtested on devices.
+ * This façade is the instrumentation seam: every call site is already
+ * commitment-only (tap `click` events, never `mousedown`/`touchstart`),
+ * `Journey.Start` fires on the first explicit user tap, no PII is passed,
+ * and NOTHING in the app depends on it (FR-30) — streaks and leaderboards
+ * are computed from our own Redis state. `emit` forwards to the real client
+ * the day we bump.
  */
 
 type Event = 'App.Ready' | 'Journey.Start' | 'Journey.Progress' | 'Journey.Interaction' | 'Journey.End';

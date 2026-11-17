@@ -1,4 +1,4 @@
-import type { Cell, DeductionStep, Mark, NotRecordedReason, Placement, PublicBoard, SubmittedMark } from './types.js';
+import type { Cell, DeductionStep, Difficulty, Mark, NotRecordedReason, Piece, Placement, PublicBoard, SubmittedMark } from './types.js';
 
 /**
  * The wire contract between the client and the server. Types only — no
@@ -7,8 +7,9 @@ import type { Cell, DeductionStep, Mark, NotRecordedReason, Placement, PublicBoa
 
 export type BoardResponse = {
   board: PublicBoard;
-  /** 'today' when playing the post's own board; 'archive' for a past board. */
-  mode: 'today' | 'archive';
+  /** 'today' when playing the post's own board; 'archive' for a past board;
+   * 'practice' for a same-date different-tier board. */
+  mode: 'today' | 'archive' | 'practice';
   /** Current streak for the logged-in user, null when anonymous. */
   streak: number | null;
   /** True when this user already has a verified solve of this board. */
@@ -31,6 +32,9 @@ export type VerifyRequest = {
   elapsedMs?: number;
   /** Explicit puzzle date for archive play; defaults to the post's date. */
   date?: string;
+  /** Practice-board size (6|7|8): same date, other tier, outside the day's
+   * leaderboard and streak entirely. */
+  practice?: number;
   /** Preview harnesses only; the shipped server ignores it and always uses
    * the platform-supplied identity (FR-18). */
   identity?: string;
@@ -38,8 +42,9 @@ export type VerifyRequest = {
 
 export type VerifyResponse = {
   solved: boolean;
-  /** Route offence when not solved (DR-02: nothing is cleared, no penalty). */
-  reason?: 'branch' | 'loop' | 'disconnected' | 'bad-terminal' | 'counts';
+  /** Route offence when not solved (DR-02: nothing is cleared, no penalty).
+   * 'no-board' = the board itself could not be loaded — never blame the player. */
+  reason?: 'branch' | 'loop' | 'disconnected' | 'bad-terminal' | 'counts' | 'no-board';
   offendingLines?: Array<{ axis: 'row' | 'col'; index: number }>;
   /** Server-computed when the start stamp exists; client-displayed otherwise. */
   timeMs?: number;
@@ -57,11 +62,24 @@ export type HintRequest = {
   marks: SubmittedMark[];
   /** Explicit date for archive play. */
   date?: string;
+  /** Practice-board size (6|7|8). */
+  practice?: number;
 };
 
 export type HintResponse = { hint: DeductionStep | null };
 
 export type ChainResponse = { steps: DeductionStep[] };
+
+/** Yesterday's expired puzzle, published as history for the result card
+ * (A3). The solution leaves the server only after the day has passed. */
+export type YesterdayResponse = {
+  date: string;
+  difficulty: Difficulty;
+  size: number;
+  solution: Array<{ cell: Cell; piece: Piece }>;
+  medianMs?: number;
+  solvers?: number;
+};
 
 export type LeaderboardEntry = {
   rank: number;
