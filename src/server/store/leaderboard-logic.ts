@@ -44,3 +44,11 @@ export function upsertKeepFirst(
 export function capRows(rows: LeaderboardRow[], keep: number): LeaderboardRow[] {
   return [...rows].sort((a, b) => a.timeMs - b.timeMs).slice(0, Math.max(0, keep));
 }
+
+/** Median solve time from an unsorted set of times, or undefined when empty. */
+export function medianOf(times: number[]): number | undefined {
+  if (times.length === 0) return undefined;
+  const sorted = [...times].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[mid] : Math.round((sorted[mid - 1] + sorted[mid]) / 2);
+}

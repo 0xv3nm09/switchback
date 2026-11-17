@@ -67,3 +67,20 @@ describe('capRows (the 100 MB unpublished-storage guard, fail-case 6)', () => {
     expect(out.map((r) => r.userId)).toEqual(['fast', 'mid']);
   });
 });
+
+import { medianOf } from '../src/server/store/leaderboard-logic.js';
+
+describe('medianOf (B3 pinned comment / A3 yesterday)', () => {
+  it('returns the middle value for odd counts', () => {
+    expect(medianOf([30_000, 10_000, 90_000])).toBe(30_000);
+  });
+
+  it('averages the middle pair for even counts', () => {
+    expect(medianOf([10_000, 30_000])).toBe(20_000);
+    expect(medianOf([10_000, 20_000, 40_000, 80_000])).toBe(30_000);
+  });
+
+  it('is undefined for an empty set', () => {
+    expect(medianOf([])).toBeUndefined();
+  });
+});

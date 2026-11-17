@@ -80,6 +80,12 @@ Then, per the workbook (§13):
 Also eyeball on device: the expanded-mode entry (`Full board` → home page),
 leaderboard/archive entrypoints, and the train run at real refresh rates.
 
+**Bitfield round-trip (v4.2 audit, issue 3):** the streak store now decodes
+raw bytes (`getBuffer` + pure `parseBits`), which removes the encoding
+assumption by construction — but prove it once against real Redis during
+playtest: set 10 consecutive solved days for a test user (solve ten seeded
+practice/archive dates), then read the streak back and assert **10**.
+
 ---
 
 **Notes**

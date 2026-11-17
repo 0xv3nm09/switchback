@@ -21,6 +21,8 @@ chainRoutes.get('/chain', async (c) => {
   const board = await loadBoard(date, practice);
   if (!board) return c.json({ steps: [] } satisfies ChainResponse);
   const steps = solveDeductively(publicOf(board)).steps;
-  void setChain(date, steps); // best effort cache for next time
+  // Awaited — same reasoning as prebuild (🔴 audit 4): a fire-and-forget
+  // write can be torn down with the request, and the compute already ran.
+  await setChain(date, steps);
   return c.json({ steps } satisfies ChainResponse);
 });

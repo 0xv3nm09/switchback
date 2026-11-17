@@ -6,6 +6,8 @@
 
 import { redis } from '@devvit/web/server';
 
+import { rankInRows } from './leaderboard-logic.js';
+
 const keyFor = (date: string): string => `lb:${date}`;
 /** The displayed cap — the set is trimmed to this after every write. */
 export const LEADERBOARD_CAP = 250;
@@ -44,10 +46,7 @@ export async function rankOf(
   userId: string,
 ): Promise<{ rank: number; total: number } | null> {
   try {
-    const rows = await topN(date, LEADERBOARD_CAP);
-    const idx = rows.findIndex((r) => r.userId === userId);
-    if (idx < 0) return null;
-    return { rank: idx + 1, total: rows.length };
+    return rankInRows(await topN(date, LEADERBOARD_CAP), userId);
   } catch {
     return null;
   }

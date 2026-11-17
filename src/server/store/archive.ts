@@ -6,7 +6,7 @@
 
 import { redis } from '@devvit/web/server';
 
-import { daysBetween, todayUtc } from '../../shared/dates.js';
+import { daysBetween } from '../../shared/dates.js';
 
 const INDEX = 'archive:index';
 const postKeyFor = (date: string): string => `post:${date}`;
@@ -45,14 +45,4 @@ export async function postIdFor(date: string): Promise<string | null> {
 export async function hasArchiveEntry(date: string): Promise<boolean> {
   const id = await postIdFor(date);
   return id !== null;
-}
-
-/** The newest archive date on or before today — "the latest published day". */
-export async function latestArchiveDate(): Promise<string | null> {
-  const dates = await listArchive(1);
-  return dates[0] ?? null;
-}
-
-export async function isArchived(date: string): Promise<boolean> {
-  return date <= todayUtc() && (await hasArchiveEntry(date));
 }
