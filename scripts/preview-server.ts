@@ -214,8 +214,10 @@ async function handleApi(req: IncomingMessage, res: ServerResponse, url: URL): P
   if (req.method === 'GET' && url.pathname.startsWith('/api/board/')) {
     const param = url.pathname.slice('/api/board/'.length);
     const date = param !== 'today' && isPuzzleDate(param) && param <= today ? param : postDate;
-    const board = getOrGenerateBoard(date);
-    if (identity && (state === 'solved' || state === 'result')) {
+    const practiceRaw = Number(q.get('practice'));
+    const practice = practiceRaw === 6 || practiceRaw === 7 || practiceRaw === 8 ? practiceRaw : undefined;
+    const board = getOrGenerateBoard(date, practice);
+    if (identity && (state === 'solved' || state === 'result') && !practice) {
       // Backdate the first tap so the seeded solve lands on the recorded
       // path (above the anti-cheat floor) instead of the no-start path.
       const key = `${identity}|${postDate}`;
@@ -223,7 +225,7 @@ async function handleApi(req: IncomingMessage, res: ServerResponse, url: URL): P
     }
     json(res, {
       board: stripSolution(board),
-      mode: date === postDate ? 'today' : 'archive',
+      mode: practice ? 'practice' : date === postDate ? 'today' : 'archive',
       streak: identity ? currentStreak(identity, today) : null,
       solvedAlready: identity ? hasSolved(identity, date) : false,
       today,

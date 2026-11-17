@@ -366,3 +366,8 @@
   gap: var(--sb-space-2);
   flex-wrap: wrap;
 }
+
+/* ---- Yesterday's mini route (A3): a picture, not a board ----------------- */
+.sb-next svg.sb-grid {
+  max-inline-size: 16rem;
+}
