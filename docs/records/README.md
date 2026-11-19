@@ -7,6 +7,7 @@ canonical originals stay outside; if they change, re-copy and re-commit.
 
 | Copy | Original | Dated | What it is |
 |---|---|---|---|
+| [`REPO-SPEC.md`](../../REPO-SPEC.md) (repo root) | same file | Nov 14 (v1.2) | The house-standard audit that started the record suite — requirements→status→evidence, file manifest, ranked gaps |
 | [`spec/build-workbook.md`](../spec/build-workbook.md) | `switchback-build-workbook.md` | Nov 14 | The AUTHORITATIVE spec — §3 Requirements (44 FRs) wins over every other document; architecture, use cases, dry runs, fail cases, evaluation |
 | [`spec/implementation.md`](../spec/implementation.md) | `switchback-implementation.md` | Nov 14 | Pinned dependencies, per-integration API usage, module contracts, repo tree |
 | [`records/deliverables-changelog.md`](./deliverables-changelog.md) | `switchback-changelog.md` | Nov 17 (v4.2) | The deliverables index and day-by-day log — versioning convention `v<day>.<revision>`, day 0 = Nov 13 |
