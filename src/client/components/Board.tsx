@@ -236,6 +236,8 @@ export function Board({ board, marks, onTapCell, flashes, resolvedRoute }: Board
       }
 
       // Tap target (FR-14, FR-15). Keyboard-operable for accessibility.
+      // Fixed tiles respond with the gentle flash cue only (FR-15) — the
+      // tap handler routes them there without changing the tile (🟡 review L6).
       cells.push(
         <rect
           key={`hit${key}`}
@@ -244,15 +246,15 @@ export function Board({ board, marks, onTapCell, flashes, resolvedRoute }: Board
           y={y}
           width={CELL}
           height={CELL}
-          onClick={isGiven ? undefined : () => onTapCell({ r, c })}
-          onKeyDown={isGiven ? undefined : (e) => {
+          onClick={() => onTapCell({ r, c })}
+          onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
               onTapCell({ r, c });
             }
           }}
-          tabIndex={isGiven ? -1 : 0}
-          role={isGiven ? undefined : 'button'}
+          tabIndex={0}
+          role="button"
           aria-label={`row ${r + 1} column ${c + 1}${isGiven ? ', fixed track' : mark.kind === 'empty' ? ', empty' : mark.kind === 'blocked' ? ', marked empty' : ', track'}`}
         />,
       );
@@ -375,8 +377,16 @@ export function MiniRoute({
   });
   const entryO = cellOrigin(size, entry);
   const exitO = cellOrigin(size, exit);
+  // Room for the entrance/exit stubs and signal dots so nothing clips
+  // (🟡 review L7).
+  const PAD = 30;
   return (
-    <svg className="sb-grid" viewBox={`0 0 ${size * CELL} ${size * CELL}`} role="img" aria-label={`finished route, ${size} by ${size}`}>
+    <svg
+      className="sb-grid"
+      viewBox={`${-PAD} ${-PAD} ${size * CELL + PAD * 2} ${size * CELL + PAD * 2}`}
+      role="img"
+      aria-label={`finished route, ${size} by ${size}`}
+    >
       {paths}
       <g className="sb-track sb-track--terminal">
         <line x1={entryO.x} y1={entryO.y + CELL / 2} x2={entryO.x - 18} y2={entryO.y + CELL / 2} />

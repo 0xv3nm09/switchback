@@ -4,8 +4,7 @@ import { context, reddit } from '@devvit/web/server';
 
 import type { LeaderboardEntry, LeaderboardResponse } from '../../shared/api.js';
 import { isPuzzleDate, todayUtc } from '../../shared/dates.js';
-import { topN, totalFor } from '../store/leaderboard.js';
-import { rankOf } from '../store/leaderboard.js';
+import { rankOf, storedTime, topN, totalFor } from '../store/leaderboard.js';
 import { postPuzzleDate } from '../util.js';
 
 /**
@@ -48,7 +47,13 @@ leaderboardRoutes.get('/leaderboard/:date{[0-9-]{10}|today}', async (c) => {
   let you: LeaderboardResponse['you'] = null;
   if (userId) {
     const r = await rankOf(date, userId);
-    if (r) you = { rank: r.rank, timeMs: entries.find((e) => e.isYou)?.timeMs ?? 0 };
+    if (r) {
+      // The stored record is the truth — entries only cover the displayed
+      // top 25, so a rank outside it used to display a zero-second time
+      // (🟡 review M4).
+      const stored = await storedTime(date, userId);
+      you = { rank: r.rank, timeMs: stored ?? 0 };
+    }
   }
 
   const body: LeaderboardResponse = { date, entries, you, username };

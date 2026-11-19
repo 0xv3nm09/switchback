@@ -14,7 +14,10 @@ import { generateBoard } from '../../puzzle/generator.js';
  * board so they can never collide with it. */
 const keyFor = (date: string, practice?: number): string =>
   practice ? `board:${date}:p${practice}` : `board:${date}`;
-const chainKeyFor = (date: string): string => `chain:${date}`;
+// Practice chains carry their own suffix — viewing a practice chain must
+// never overwrite the daily puzzle's cached reasoning (🔴 review H2).
+const chainKeyFor = (date: string, practice?: number): string =>
+  practice ? `chain:${date}:p${practice}` : `chain:${date}`;
 
 /** Difficulty for a practice size (the §6.4 cadence maps size → tier). */
 export function difficultyOf(size: number): Board['difficulty'] {
@@ -65,18 +68,18 @@ export async function getOrGenerateBoard(
   return board;
 }
 
-export async function getChain(date: string): Promise<DeductionStep[] | null> {
+export async function getChain(date: string, practice?: number): Promise<DeductionStep[] | null> {
   try {
-    const raw = await redis.get(chainKeyFor(date));
+    const raw = await redis.get(chainKeyFor(date, practice));
     return raw ? (JSON.parse(raw) as DeductionStep[]) : null;
   } catch {
     return null;
   }
 }
 
-export async function setChain(date: string, steps: DeductionStep[]): Promise<boolean> {
+export async function setChain(date: string, steps: DeductionStep[], practice?: number): Promise<boolean> {
   try {
-    await redis.set(chainKeyFor(date), JSON.stringify(steps));
+    await redis.set(chainKeyFor(date, practice), JSON.stringify(steps));
     return true;
   } catch {
     return false;

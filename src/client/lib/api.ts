@@ -50,6 +50,15 @@ function withPreview(path: string, preview?: PreviewConfig): string {
   return path + (path.includes('?') ? `&${q}` : `?${q}`);
 }
 
+/** Joins query segments with the right separator — the separator is decided
+ * HERE, once, never by the caller (🔴 review: `&practice=` was appended to a
+ * path that had no `?` yet, so practice boards 404'd outside the harness). */
+function withQuery(path: string, ...segments: Array<string | undefined>): string {
+  const joined = segments.filter(Boolean).join('&');
+  if (!joined) return path;
+  return path + (path.includes('?') ? `&${joined}` : `?${joined}`);
+}
+
 async function get<T>(path: string, preview?: PreviewConfig): Promise<T | null> {
   return request<T>(withPreview(path, preview));
 }
@@ -65,12 +74,15 @@ async function post<T>(path: string, body?: unknown, preview?: PreviewConfig): P
 export const api = {
   board: (date: string, preview?: PreviewConfig, practice?: number): Promise<BoardResponse | null> =>
     get<BoardResponse>(
-      withPreview(`/api/board/${encodeURIComponent(date)}`, preview) +
-        (practice ? `&practice=${practice}` : ''),
+      withQuery(`/api/board/${encodeURIComponent(date)}`, previewQuery(preview ?? NO_PREVIEW), practice ? `practice=${practice}` : undefined),
     ),
 
-  start: (preview?: PreviewConfig, practice?: number): Promise<StartResponse | null> =>
-    post<StartResponse>('/api/start', practice ? { practice } : undefined, preview),
+  start: (preview?: PreviewConfig, practice?: number, date?: string): Promise<StartResponse | null> =>
+    post<StartResponse>(
+      '/api/start',
+      { ...(practice ? { practice } : {}), ...(date ? { date } : {}) },
+      preview,
+    ),
 
   verify: (req: VerifyRequest, preview?: PreviewConfig): Promise<VerifyResponse | null> =>
     post<VerifyResponse>('/api/verify', req, preview),
@@ -89,8 +101,7 @@ export const api = {
 
   chain: (date?: string, preview?: PreviewConfig, practice?: number): Promise<ChainResponse | null> =>
     get<ChainResponse>(
-      withPreview(`/api/chain${date ? `?date=${encodeURIComponent(date)}` : ''}`, preview) +
-        (practice ? `&practice=${practice}` : ''),
+      withQuery(`/api/chain`, date ? `date=${encodeURIComponent(date)}` : undefined, previewQuery(preview ?? NO_PREVIEW), practice ? `practice=${practice}` : undefined),
     ),
 
   leaderboard: (date: string, preview?: PreviewConfig): Promise<LeaderboardResponse | null> =>

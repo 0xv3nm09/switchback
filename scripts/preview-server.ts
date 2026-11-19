@@ -219,8 +219,9 @@ async function handleApi(req: IncomingMessage, res: ServerResponse, url: URL): P
     const board = getOrGenerateBoard(date, practice);
     if (identity && (state === 'solved' || state === 'result') && !practice) {
       // Backdate the first tap so the seeded solve lands on the recorded
-      // path (above the anti-cheat floor) instead of the no-start path.
-      const key = `${identity}|${postDate}`;
+      // path (above the anti-cheat floor) instead of the no-start path —
+      // for the FETCHED date, so archive replays verify too.
+      const key = `${identity}|${date}`;
       if (!starts.has(key)) starts.set(key, Date.now() - 90_000);
     }
     json(res, {

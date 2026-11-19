@@ -8,7 +8,7 @@ import { safeContext } from '../lib/context.js';
 import { parsePreview, type PreviewConfig } from '../lib/preview.js';
 
 import type { BoardResponse, VerifyResponse } from '../../shared/api.js';
-import type { Mark, PublicBoard } from '../../shared/types.js';
+import type { Mark, Piece, PublicBoard } from '../../shared/types.js';
 import { api } from '../lib/api.js';
 import { telemetry } from '../lib/telemetry.js';
 import { Board, cellOf, keyOf, nextInCycle, routePolyline } from './Board.js';
@@ -117,7 +117,9 @@ function BoardApp({ initialDate }: { initialDate?: string | undefined }): JSX.El
     setTapped(true);
     // Journey.Start on the first explicit, committed tap (FR-29); the server
     // stamps the completion-time anchor on the same event (§5.3).
-    if (!anonymous) void api.start(preview, practice ?? undefined);
+    // The played date rides along: archive and practice solves stamp the
+    // start key for THEIR date, not today's (🔴 review H3 — archive time loss).
+    if (!anonymous) void api.start(preview, practice ?? undefined, boardResp?.board.date);
     telemetry.journeyStart();
   }, [anonymous, preview, practice]);
 
@@ -349,9 +351,14 @@ function BoardApp({ initialDate }: { initialDate?: string | undefined }): JSX.El
           clientTimeMs={startedAt.current !== null ? now - startedAt.current : 0}
           date={date}
           board={board}
-          placements={[...marks.entries()]
-            .filter(([, m]) => m.kind === 'piece' && m.piece)
-            .map(([k, m]) => ({ cell: cellOf(k), piece: m.kind === 'piece' && m.piece ? m.piece : 'H' }))}
+          placements={[
+            // The share diagram must include the pre-laid tracks too, or the
+            // picture is missing pieces (🟡 review M5).
+            ...board.givens.map((g) => ({ cell: g.cell, piece: g.piece })),
+            ...[...marks.entries()]
+              .filter(([, m]) => m.kind === 'piece' && m.piece)
+              .map(([k, m]) => ({ cell: cellOf(k), piece: (m as { kind: 'piece'; piece: Piece }).piece })),
+          ]}
           hintsUsed={stats.hints}
           streak={boardResp?.streak ?? null}
           practice={practice}
