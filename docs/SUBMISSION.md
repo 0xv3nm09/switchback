@@ -48,7 +48,7 @@ it is still the highest-value hour available.
 | Demo post link | the daily post permalink in `r/switchback_dev` |
 | Text description | the draft below (rule 38) — keep it consistent with the README |
 | Video (optional) | workbook §14 script, ≤ 60s, phone + desktop footage, **hosted on YouTube or Vimeo** (rule 39), default path only, no flags |
-| Code repository (optional) | **omitted until you say the repo is public** — the link is optional and judges score from the demo link |
+| Code repository (optional) | repo exists as a **private** GitHub repo: `github.com/0xv3nm09/switchback` — the Devpost link is optional (rule 43) and judges score from the demo link; add it only if/when the repo is made public |
 | Testing instructions | "Open the demo post — the board is playable inline. Tap squares to lay track; commit when every square is decided. Expanded view = home page + leaderboard + archive." |
 
 10. Complete the **developer satisfaction survey** during the Feedback

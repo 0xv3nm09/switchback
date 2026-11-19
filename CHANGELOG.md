@@ -73,3 +73,10 @@ completed. See [`docs/SUBMISSION.md`](./docs/SUBMISSION.md).
 - Initial implementation: content engine (seeded generator, exhaustive CSP
   solver, deductive solver), Hono server, React client, preview harness,
   design tokens, 36 tests.
+
+## [Unreleased] — records on private git
+
+- Repo pushed to `github.com/0xv3nm09/switchback` (**private**) for review —
+  rule 43's repository link is optional and stays off the Devpost form until
+  the owner makes the repo public. CI (typecheck, lint, tests, 200-board
+  uniqueness slice) runs on every push.
