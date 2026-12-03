@@ -74,13 +74,14 @@
   /* ---- Board geometry --------------------------------------------------- */
   /* The board is an SVG that scales to its container, so the real tap target
      is container width ÷ viewBox width × 100. Measured on a 360px phone
-     (~324px usable inside .sb-frame):
+     (~324px usable inside .sb-frame), against the three tiers the game
+     actually ships (dates.ts tierForDate; practice uses the same sizes):
          6×6   47px  ✅ clears the 44px floor
-         8×8   37px  ⚠️ under the floor, over WCAG 2.5.8's 24px
-        10×10  30px  ⚠️ same
-     Expanded mode (40rem) clears 44px at every tier — 55px at 10×10. So the
-     floor below is a promise for 6×6 inline and for all tiers expanded; the
-     larger tiers lean on expanded mode for full-size targets. */
+         7×7   41px  ⚠️ under the floor, over WCAG 2.5.8's 24px
+         8×8   36px  ⚠️ same
+     Expanded mode (40rem, ~608px usable) clears 44px at every tier — 68px at
+     8×8. So the floor below is a promise for 6×6 inline and for every tier
+     expanded; the larger tiers lean on expanded mode for full-size targets. */
   --sb-track-stroke:  0.5rem;   /* 8px. Thick. This is a transit line, not a hairline */
   --sb-track-cap:     round;
   --sb-rule-stroke:   0.0625rem; /* 1px */

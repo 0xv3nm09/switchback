@@ -53,8 +53,10 @@ export function weekdayUtc(date: PuzzleDate): number {
 }
 
 /** Difficulty tier cadence (§6.4): easy 6×6 Mondays; medium 7×7 Tue–Fri and
- * Sun; hard 8×8 Saturdays. Every board is easy during the first week after
- * launch — that rule lives in the publisher, not here. */
+ * Sun; hard 8×8 Saturdays. These three are the only tiers the game ships, and
+ * practice uses the same sizes. (An earlier plan softened the first week after
+ * launch to easy boards; that was never built, so this cadence applies from
+ * day one.) */
 export function tierForDate(date: PuzzleDate): { difficulty: 'easy' | 'medium' | 'hard'; size: number } {
   const wd = weekdayUtc(date);
   if (wd === 1) return { difficulty: 'easy', size: 6 };

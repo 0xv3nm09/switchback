@@ -1,5 +1,36 @@
 # Switchback — a daily transit-routing puzzle for Reddit
 
+[![CI](https://github.com/0xv3nm09/switchback/actions/workflows/ci.yml/badge.svg)](https://github.com/0xv3nm09/switchback/actions/workflows/ci.yml)
+![boards verified](https://img.shields.io/badge/boards%20verified%20unique-1%2C000-2ea44f)
+![tests](https://img.shields.io/badge/tests-71%20passing-2ea44f)
+![solutions sent to client](https://img.shields.io/badge/solutions%20sent%20to%20client-0-2ea44f)
+![contrast](https://img.shields.io/badge/contrast-AA%20both%20themes-2ea44f)
+![input](https://img.shields.io/badge/input-tap%20only%20%C2%B7%20inline%20safe-2ea44f)
+![license](https://img.shields.io/badge/license-MIT-blue)
+
+<p align="center">
+  <img src="docs/screenshots/poster.png" width="820" alt="Switchback poster: the daily transit puzzle for Reddit. Lay one continuous track from entrance to exit; the numbers say how many pieces each row and column holds; exactly one solution, proven before it ships. One board a day, everyone plays the same one. 1,000 boards verified unique, 0 solutions ever sent to the client, AA contrast in both themes, tap-only input that works inline.">
+</p>
+
+**App listing:** [developers.reddit.com/apps/switchback-daily](https://developers.reddit.com/apps/switchback-daily)
+<!-- TODO(demo): add the demo post + subreddit link here once the public demo
+     subreddit is live. Do not ship a placeholder link — an empty line is
+     better than a 404 in front of a judge. -->
+
+**Docs:** [Evidence map](docs/EVIDENCE.md) (criteria → proof) · [Architecture](docs/ARCHITECTURE.md) · [Compliance](docs/COMPLIANCE.md) · [Build feedback](docs/FEEDBACK.md) · [Results](docs/RESULTS.md)
+
+---
+
+## For judges — 60 seconds
+
+1. **Open the demo post.** The board is playable in the feed, no tap needed to start.
+2. **Tap any square.** It cycles empty → X → the track pieces that actually fit the neighbours. Only legal pieces are ever offered, so you cannot paint yourself into nonsense.
+3. **Watch a row count fill in** as you satisfy it, and a column count grow an outline if you overshoot. No colour is doing that work — it is shape and weight, so it reads in greyscale.
+4. **Commit a finished route.** The line settles and a train runs it end to end. That is the whole game.
+5. If you want the long version: tap **Full board** for the home screen with the leaderboard, the archive, practice sizes, and the rules.
+
+Nothing is gated behind an account. Signing in only makes a solve count toward the leaderboard and your streak.
+
 ## What it is
 
 Switchback is a daily puzzle that runs inside a Reddit post. Each day, every player gets the same board: a grid with two fixed terminals — an entrance on the left edge, an exit at the bottom — and a number beside every row and column saying how many cells of that line carry track. A few pieces are pre-laid. You tap squares to cycle them between empty, marked-empty, and a piece of track, laying one continuous line from the entrance to the exit that matches every count exactly.
@@ -12,10 +43,23 @@ People who like a short daily logic puzzle — the same crowd that does a crossw
 
 ## How to play
 
+<p align="center">
+  <img src="docs/screenshots/board-unsolved.png" width="390" alt="A 7x7 Switchback board as it is presented: a warm paper grid with hairline rules, a red entrance stub on the left edge and a red exit stub at the bottom, seven pre-laid track pieces on hatched squares, and a plain numeral beside every row and column giving its track count.">
+  <img src="docs/screenshots/board-solved.png" width="390" alt="The same board solved: one continuous black track runs from the red entrance to the red exit through thirty-three squares, and every row and column count has become a filled green pill with the numeral struck through, showing the constraint is satisfied.">
+</p>
+
+<p align="center"><em>The same board, before and after. Rendered straight from the live generator by <code>npm run art</code> — not a mock-up.</em></p>
+
 1. Tap a square. It cycles: empty → marked-empty (an X, a deduction aid) → track pieces. Only pieces that fit the neighbouring track are ever offered.
 2. The numbers are your constraint: a row or column's count is satisfied when exactly that many squares in the line carry track. Satisfied counts fill in; over-filled counts get an outline. The board is fully readable without colour.
 3. When every square is decided, commit. A wrong route costs nothing — the offending lines are named, nothing is cleared, and you edit on.
 4. Stuck? The hint names the next decidable constraint and why it is decidable ("Column 5 needs 4 and already has 4 — the rest stays empty"). It never places a piece.
+
+## How it works
+
+<p align="center">
+  <img src="docs/diagrams/how-it-works.svg" width="900" alt="Two scheduled jobs and the client-server split. At 02:23 UTC a seeded generator lays a route, derives the counts and strips clues while a CSP solver proves the board still has exactly one solution. At 13:07 UTC the day's post is published, idempotently, graded by a human-style deductive solver. The server holds the full board; the client is sent PublicBoard, which is the board type with the solution and difficulty-grading fields removed, and draws its own route from the player's taps. Submitted placements go back to the server for validation. The guarantee is structural: the solution is removed by the type, so no code path can leak it.">
+</p>
 
 ## What's new each day
 
@@ -27,7 +71,7 @@ A verified solve sets a bit for that puzzle date in your streak record; the stre
 
 ## Accessibility
 
-Colour carries no meaning in the puzzle: the three count states are distinguished by shape and weight (plain numeral / filled struck-through pill / outlined pill with a raised dot), so the board reads in greyscale and for colourblind players. Contrast is measured against WCAG AA in both light and dark themes, the board honours the system reduce-motion setting, and every cell is keyboard-operable and exposed to assistive technology with a row/column label. Tap targets clear 44px on the 6×6 tier inline and on every tier in expanded mode; the 8×8 and 10×10 tiers measure ~37px and ~30px in the narrowest inline viewport, which clears WCAG 2.5.8 but not the 44px guideline — the numbers and the method are in [`src/client/tokens.css`](./src/client/tokens.css).
+Colour carries no meaning in the puzzle: the three count states are distinguished by shape and weight (plain numeral / filled struck-through pill / outlined pill with a raised dot), so the board reads in greyscale and for colourblind players. Contrast is measured against WCAG AA in both light and dark themes, the board honours the system reduce-motion setting, and every cell is keyboard-operable and exposed to assistive technology with a row/column label. Tap targets clear 44px on the 6×6 tier inline and on every tier in expanded mode; the 7×7 and 8×8 tiers measure ~41px and ~36px in the narrowest inline viewport, which clears WCAG 2.5.8 but not the 44px guideline — the numbers and the method are in [`src/client/tokens.css`](./src/client/tokens.css).
 
 ## Install and run
 
@@ -97,6 +141,8 @@ seasonal streak badges, and city-themed transit palettes.
 
 ## Project records
 
+Start with the [**evidence map**](docs/EVIDENCE.md) — every judging criterion
+mapped to what the app does and the file or screen where you can check it.
 Rules compliance, submission runbook, decision records, changelog and the
 archived planning/review suite live in
 [`docs/`](./docs/COMPLIANCE.md) — start at

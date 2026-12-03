@@ -68,5 +68,8 @@
   "scripts": {
     "dev": "vite build --watch",
     "build": "vite build"
+  },
+  "dev": {
+    "subreddit": "switchback_daily_dev2"
   }
 }
