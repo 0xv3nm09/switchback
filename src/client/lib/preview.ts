@@ -55,4 +55,3 @@ export function previewQuery(preview: PreviewConfig): string {
 }
 
 /** The preview user the mock server attributes solves to. */
-export const PREVIEW_USER = 't2_preview';

@@ -27,7 +27,7 @@ A verified solve sets a bit for that puzzle date in your streak record; the stre
 
 ## Accessibility
 
-Colour carries no meaning in the puzzle: the three count states are distinguished by shape and weight (plain numeral / filled struck-through pill / outlined pill with a raised dot), so the board reads in greyscale and for colourblind players. Tap targets are at least 44px, contrast is measured against WCAG AA in both light and dark themes, the board honours the system reduce-motion setting, and cells are keyboard-operable.
+Colour carries no meaning in the puzzle: the three count states are distinguished by shape and weight (plain numeral / filled struck-through pill / outlined pill with a raised dot), so the board reads in greyscale and for colourblind players. Contrast is measured against WCAG AA in both light and dark themes, the board honours the system reduce-motion setting, and every cell is keyboard-operable and exposed to assistive technology with a row/column label. Tap targets clear 44px on the 6×6 tier inline and on every tier in expanded mode; the 8×8 and 10×10 tiers measure ~37px and ~30px in the narrowest inline viewport, which clears WCAG 2.5.8 but not the 44px guideline — the numbers and the method are in [`src/client/tokens.css`](./src/client/tokens.css).
 
 ## Install and run
 
@@ -84,7 +84,16 @@ because it makes the whole game QA-able in a browser. See
 
 ## Roadmap
 
-Player-authored boards with a review queue, a weekly mega-board, seasonal streak badges, and city-themed transit palettes.
+**Deliberately not in v1, and why.** *Undo* — the tap cycle is empty → blocked →
+each compatible piece → empty, so a mis-tap is recoverable by tapping on; a real
+undo stack is the right fix and wants its own interaction model rather than a
+rushed one. *A visible timer during play* — the solve is server-timed and the
+result card shows it; a running clock on a calm deduction puzzle adds pressure
+the genre does not want, so the choice is to rank on time without displaying it.
+Both are decisions, not oversights, and both are revisitable.
+
+**Next.** Player-authored boards with a review queue, a weekly mega-board,
+seasonal streak badges, and city-themed transit palettes.
 
 ## Project records
 

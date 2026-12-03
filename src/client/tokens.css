@@ -72,10 +72,15 @@
   --sb-space-8: 2rem;     /* 32px */
 
   /* ---- Board geometry --------------------------------------------------- */
-  /* Cell size is clamped so a 6×6 board fits the narrowest inline viewport
-     without internal scrolling (FR-03) and still gives a 44px tap target. */
-  --sb-cell:          clamp(2.75rem, 11vw, 3.5rem);  /* 44px → 56px */
-  --sb-cell-min:      2.75rem;                       /* 44px floor — never smaller */
+  /* The board is an SVG that scales to its container, so the real tap target
+     is container width ÷ viewBox width × 100. Measured on a 360px phone
+     (~324px usable inside .sb-frame):
+         6×6   47px  ✅ clears the 44px floor
+         8×8   37px  ⚠️ under the floor, over WCAG 2.5.8's 24px
+        10×10  30px  ⚠️ same
+     Expanded mode (40rem) clears 44px at every tier — 55px at 10×10. So the
+     floor below is a promise for 6×6 inline and for all tiers expanded; the
+     larger tiers lean on expanded mode for full-size targets. */
   --sb-track-stroke:  0.5rem;   /* 8px. Thick. This is a transit line, not a hairline */
   --sb-track-cap:     round;
   --sb-rule-stroke:   0.0625rem; /* 1px */
@@ -206,40 +211,13 @@
   /* No fixed height, no overflow container, no touch-action. Deliberate. */
 }
 
-/* Every interactive element clears the 44px floor. */
-.sb-tappable {
-  min-inline-size: var(--sb-tap-min);
-  min-block-size: var(--sb-tap-min);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform var(--sb-dur-instant) var(--sb-ease);
-}
-.sb-tappable:active { transform: scale(0.97); }
-.sb-tappable:focus-visible {
-  outline: none;
-  box-shadow: var(--sb-focus-ring);
-}
+/* NOTE: the board was rebuilt from an HTML grid into one SVG. The rules that
+   styled the old grid (.sb-board, .sb-cell, .sb-cell--given, .sb-track--given)
+   and the old HTML count pills (.sb-count--*) were dead and have been removed.
+   Interactive styling — tap targets, press feedback, focus rings — now lives in
+   board.css next to the elements it applies to. */
 
-/* ---- Board -------------------------------------------------------------- */
-.sb-board {
-  display: grid;
-  gap: 0;
-  background: var(--sb-paper-sunk);
-  border: var(--sb-rule-stroke) solid var(--sb-rule);
-  border-radius: var(--sb-radius);
-}
-
-.sb-cell {
-  inline-size: var(--sb-cell);
-  block-size: var(--sb-cell);
-  min-inline-size: var(--sb-cell-min);
-  min-block-size: var(--sb-cell-min);
-  border-inline-end: var(--sb-rule-stroke) solid var(--sb-rule);
-  border-block-end: var(--sb-rule-stroke) solid var(--sb-rule);
-  position: relative;
-}
-
-/* Track is drawn as SVG paths inside the cell. 8px, round caps, 45°/90° only. */
+/* Track is drawn as SVG paths. 8px, round caps, 45°/90° only. */
 .sb-track {
   stroke: var(--sb-ink);
   stroke-width: var(--sb-track-stroke);
@@ -247,17 +225,7 @@
   fill: none;
   transition: opacity var(--sb-dur-quick) var(--sb-ease);
 }
-.sb-track--given    { stroke: var(--sb-ink); opacity: 1; }
 .sb-track--terminal { stroke: var(--sb-line); }
-
-/* A given is immutable (FR-15) — signalled by a tick pattern, not just colour. */
-.sb-cell--given {
-  background:
-    repeating-linear-gradient(45deg,
-      transparent 0 3px,
-      color-mix(in srgb, var(--sb-ink) 7%, transparent) 3px 4px);
-  cursor: default;
-}
 
 /* The blocked mark. A deduction aid, never submitted. */
 .sb-blocked {
@@ -266,46 +234,13 @@
   opacity: 0.55;
 }
 
-/* ---- Counts ------------------------------------------------------------- */
-.sb-count {
-  font-family: var(--sb-font-num);
-  font-size: var(--sb-text-sm);
-  font-variant-numeric: tabular-nums;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-inline-size: 1.5rem;
-  padding: var(--sb-space-1) var(--sb-space-2);
-  border-radius: var(--sb-radius-pill);
-  transition: background var(--sb-dur-quick) var(--sb-ease),
-              color var(--sb-dur-quick) var(--sb-ease);
-}
-.sb-count--under {
-  font-weight: var(--sb-state-under-weight);
-  color: var(--sb-state-under-fg);
-}
-.sb-count--satisfied {
-  font-weight: var(--sb-state-satisfied-weight);
-  color: var(--sb-state-satisfied-fg);
-  background: var(--sb-state-satisfied-bg);
-  text-decoration: line-through;          /* shape cue #1 */
-  text-decoration-thickness: var(--sb-state-satisfied-rule);
-}
-.sb-count--over {
-  font-weight: var(--sb-state-over-weight);
-  color: var(--sb-state-over-fg);
-  background: var(--sb-state-over-bg);
-  border: var(--sb-state-over-border) double var(--sb-over); /* shape cue #2 */
-}
-.sb-count--over::after {                   /* shape cue #3 — the raised dot */
-  content: "";
-  position: absolute;
-  inline-size: var(--sb-state-over-dot);
-  block-size: var(--sb-state-over-dot);
-  border-radius: 50%;
-  background: var(--sb-over);
-  translate: 0 -0.75em;
-}
+/* ---- Counts -------------------------------------------------------------
+   The count pills are SVG, drawn by CountPill in components/Board.tsx, and the
+   three FR-16 shape cues live there: filled + struck pill (satisfied), dashed
+   doubled outline + raised dot (over), light weight (under). The HTML pill
+   rules that used to sit here were dead after the SVG rewrite and the raised
+   dot among them was positioned against a static ancestor. One implementation
+   is better than two, and the live one is the one the board renders. */
 
 /* ---- The train run — the signature moment ------------------------------- */
 .sb-route-settle {

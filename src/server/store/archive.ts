@@ -14,8 +14,13 @@ const postKeyFor = (date: string): string => `post:${date}`;
 export async function addArchiveEntry(date: string, postId: string): Promise<boolean> {
   try {
     const epochDay = daysBetween('1970-01-01', date);
-    await redis.zAdd(INDEX, { member: date, score: epochDay });
+    // Order matters. `hasArchiveEntry` tests the post key, so the post key is
+    // what must land first: if the second write fails, the date reads as
+    // already-published and the cron will not post a duplicate. The reverse
+    // order left a torn write looking un-published while the index already
+    // listed the date — a double post for one day.
     await redis.set(postKeyFor(date), postId);
+    await redis.zAdd(INDEX, { member: date, score: epochDay });
     return true;
   } catch {
     return false;

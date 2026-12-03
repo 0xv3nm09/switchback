@@ -280,6 +280,12 @@ Once you've solved today, show yesterday's finished route and its median time. P
 
 **B3. A pinned daily comment from the app.** The post's own top comment carrying the archive link and yesterday's median. Makes the comment section feel inhabited without inventing a single player.
 
+> **What shipped (Dec 2):** the post's own *first* comment, not a pinned one.
+> `reddit.submitComment` posts; pinning additionally needs the comment
+> distinguished by an app account holding mod permissions in the subreddit. On a
+> new post it is the only comment and so reads first, but sort order takes over
+> once players reply. Recorded here rather than left as an overstated claim.
+
 ### Tier C — roadmap, say so in the README
 
 **C1. Player-authored boards.** The real long-term flywheel, and correctly cut: it cannot be judged in an empty subreddit.
