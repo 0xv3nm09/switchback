@@ -9,10 +9,7 @@
 ![license](https://img.shields.io/badge/license-MIT-blue)
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/poster-dark.png">
-    <img src="docs/screenshots/poster.png" width="820" alt="Switchback poster: the daily transit puzzle for Reddit. Lay one continuous track from entrance to exit; the numbers say how many pieces each row and column holds; exactly one solution, proven before it ships. One board a day, everyone plays the same one. 1,000 boards verified unique, 0 solutions ever sent to the client, AA contrast in both themes, tap-only input that works inline.">
-  </picture>
+  <img src="docs/screenshots/poster-dark.png" width="860" alt="Switchback cover: the daily transit puzzle for Reddit, shown in the dark theme. Lay one continuous track from entrance to exit; the numbers say how many pieces each row and column holds; exactly one solution, proven before it ships. One board a day, everyone plays the same one. 1,000 boards verified unique, 0 solutions ever sent to the client, AA contrast in both themes, tap-only input that works inline. Beside the text, a finished 7x7 board: a coral entrance stub on the left edge, a continuous pale track winding through thirty-three squares, a coral exit stub at the bottom, and every row and column count shown as a filled green pill with its numeral struck through.">
 </p>
 
 **App listing:** [developers.reddit.com/apps/switchback-daily](https://developers.reddit.com/apps/switchback-daily)
@@ -64,18 +61,41 @@ People who like a short daily logic puzzle — the same crowd that does a crossw
   <img src="docs/diagrams/how-it-works.svg" width="900" alt="Two scheduled jobs and the client-server split. At 02:23 UTC a seeded generator lays a route, derives the counts and strips clues while a CSP solver proves the board still has exactly one solution. At 13:07 UTC the day's post is published, idempotently, graded by a human-style deductive solver. The server holds the full board; the client is sent PublicBoard, which is the board type with the solution and difficulty-grading fields removed, and draws its own route from the player's taps. Submitted placements go back to the server for validation. The guarantee is structural: the solution is removed by the type, so no code path can leak it.">
 </p>
 
-Who may be believed, and about what — the one boundary that matters is the
-client talking to the server:
+### Who may be believed, and about what
+
+Four zones, drawn by who owns the code rather than by where it runs. Only one
+boundary carries weight: **Zone 1 to Zone 2**. The client runs on the player's
+device, so everything it sends is a claim to be re-checked, never a result to be
+trusted — which is why a modified client can be wrong, or lying, without moving
+a single score.
 
 <p align="center">
-  <img src="docs/diagrams/zones.svg" width="900" alt="Four trust zones. Zone 0 is Reddit: the player's feed, the inline post at regular height and the expanded view, none of it ours. Zone 1 is the client, untrusted, running on the player's device across four entry points; it holds PublicBoard and never a solution, and everything it sends is input rather than evidence. Zone 2 is the server, trusted: a Hono CommonJS bundle serving player-facing /api routes and scheduler-only /internal routes under a 30 second, 4MB in and 10MB out budget, where scoring happens in /api/verify and nowhere else. Zone 3 is Reddit's platform stores: Devvit Redis holding the cached board, the leaderboard sorted set, the streak bitfield and the archive index, the Reddit API scoped to subscribe and submit-comment, and Journeys carrying milestones only. The boundary that matters is Zone 1 to Zone 2.">
+  <img src="docs/diagrams/zones.svg" width="940" alt="Four trust zones. Zone 0 is Reddit: the player's feed, the inline post at regular height and the expanded view, none of it ours. Zone 1 is the client, untrusted, running on the player's device across four entry points; it holds PublicBoard and never a solution, and everything it sends is input rather than evidence. Zone 2 is the server, trusted: a Hono CommonJS bundle serving player-facing /api routes and scheduler-only /internal routes under a 30 second, 4MB in and 10MB out budget, where scoring happens in /api/verify and nowhere else. Zone 3 is Reddit's platform stores: Devvit Redis holding the cached board, the leaderboard sorted set, the streak bitfield and the archive index, the Reddit API scoped to subscribe and submit-comment, and Journeys carrying milestones only. The boundary that matters is Zone 1 to Zone 2.">
 </p>
 
-And the exact sequence one solve follows:
+The labels carry real infrastructure rather than categories: the CommonJS server
+bundle Devvit requires, the `/internal/.+` endpoint rule that puts the scheduler
+out of a player's reach, the exact Redis key shapes — including the streak
+bitfield at one bit per day of the year — and the two Reddit scopes the app
+actually asks for, `SUBSCRIBE_TO_SUBREDDIT` and `SUBMIT_COMMENT`, both only on
+something the player pressed.
+
+### One solve, end to end
 
 <p align="center">
-  <img src="docs/diagrams/solve-sequence.svg" width="920" alt="A sequence across four lanes: Player, Client, Server and Redis. The player opens the post and the board is already playable. The client fetches the board and receives PublicBoard, whose type has no solution field. On the first tap the client posts to /api/start and the server stamps the start time, so the clock is never the client's. After the player's taps the client posts the placements to /api/verify, where the givens are re-merged, the route re-walked and every row and column count re-checked against the server's own copy. The server writes the leaderboard entry, streak bit and archive index to Redis, then returns the time, rank and streak, or an honest reason the solve was not recorded.">
+  <img src="docs/diagrams/solve-sequence.svg" width="960" alt="A sequence across four lanes: Player, Client, Server and Redis. The player opens the post and the board is already playable. The client fetches the board and receives PublicBoard, whose type has no solution field. On the first tap the client posts to /api/start and the server stamps the start time, so the clock is never the client's. After the player's taps the client posts the placements to /api/verify, where the givens are re-merged, the route re-walked and every row and column count re-checked against the server's own copy. The server writes the leaderboard entry, streak bit and archive index to Redis, then returns the time, rank and streak, or an honest reason the solve was not recorded.">
 </p>
+
+Three things in that sequence are load-bearing:
+
+- **The clock belongs to the server.** `/api/start` stamps `t0` on the first tap,
+  so a solve cannot be back-dated and a client-reported duration is never read.
+- **Validation happens once, in one place.** `/api/verify` re-merges the givens,
+  re-walks the whole route and re-checks every row and column against the
+  server's own copy of the board. No other endpoint can record a result.
+- **A refusal is explained.** When a solve is not recorded — not signed in, no
+  server start, a time below the physical floor, the store unavailable — the
+  response carries the reason, and the card shows it instead of a wrong rank.
 
 ## What's new each day
 
