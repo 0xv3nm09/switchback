@@ -1,5 +1,6 @@
 import type { JSX } from 'react';
 import { PIECE_PORTS, N, E, S, W, compatiblePieces } from '../../shared/pieces.js';
+import { CELL, PAD_LEFT, PAD_TOP, PAD_RIGHT, PAD_BOTTOM, COL_PILL_CY, rowPillCx, cellOrigin, svgViewBox, piecePath } from '../../shared/geometry.js';
 import type { NeighbourState } from '../../shared/pieces.js';
 import type { Cell, Mark, Piece, PublicBoard } from '../../shared/types.js';
 import type { DeductionStep } from '../../shared/types.js';
@@ -10,41 +11,9 @@ import type { VerifyResponse } from '../../shared/api.js';
  * (FR-02) — handlers are onClick, which fires on release, so scroll
  * gestures never place track and the feed scrolls past naturally.
  */
-export const CELL = 100;
-export const PAD_LEFT = 48; // entry stub + terminus
-export const PAD_TOP = 46; // column-count pill row
-export const PAD_RIGHT = 48; // row-count pill column
-export const PAD_BOTTOM = 46; // exit stub + terminus
-
-export function cellOrigin(size: number, cell: { r: number; c: number }): { x: number; y: number } {
-  return { x: cell.c * CELL, y: cell.r * CELL };
-}
-
-export function svgViewBox(size: number): string {
-  const w = size * CELL + PAD_LEFT + PAD_RIGHT;
-  const h = size * CELL + PAD_TOP + PAD_BOTTOM;
-  return `${-PAD_LEFT} ${-PAD_TOP} ${w} ${h}`;
-}
-
-/** The track path of a piece inside its cell (top-left corner x,y). */
-export function piecePath(piece: Piece, x: number, y: number): string {
-  const cx = x + CELL / 2;
-  const cy = y + CELL / 2;
-  switch (piece) {
-    case 'H':
-      return `M ${x} ${cy} L ${x + CELL} ${cy}`;
-    case 'V':
-      return `M ${cx} ${y} L ${cx} ${y + CELL}`;
-    case 'NE':
-      return `M ${cx} ${y} L ${cx} ${cy} L ${x + CELL} ${cy}`;
-    case 'ES':
-      return `M ${x + CELL} ${cy} L ${cx} ${cy} L ${cx} ${y + CELL}`;
-    case 'SW':
-      return `M ${cx} ${y + CELL} L ${cx} ${cy} L ${x} ${cy}`;
-    case 'WN':
-      return `M ${x} ${cy} L ${cx} ${cy} L ${cx} ${y}`;
-  }
-}
+// Geometry lives in shared/ because the server needs piecePath too (see
+// shared/geometry.ts). Re-exported here so existing importers are unaffected.
+export { CELL, PAD_LEFT, PAD_TOP, PAD_RIGHT, PAD_BOTTOM, COL_PILL_CY, rowPillCx, cellOrigin, svgViewBox, piecePath };
 
 export type MarkMap = Map<string, Mark>;
 
@@ -134,7 +103,7 @@ export function routePolyline(board: PublicBoard, marks: MarkMap): string | null
   if (!pieces.has(entryKey) || !pieces.has(exitKey)) return null;
 
   const centre = (cell: { r: number; c: number }): { x: number; y: number } => {
-    const o = cellOrigin(board.size, cell);
+    const o = cellOrigin(cell);
     return { x: o.x + CELL / 2, y: o.y + CELL / 2 };
   };
 
@@ -149,7 +118,7 @@ export function routePolyline(board: PublicBoard, marks: MarkMap): string | null
 
   // Walk from the entry along connected ports.
   const points: Array<{ x: number; y: number }> = [];
-  const entryOrigin = cellOrigin(board.size, board.entry);
+  const entryOrigin = cellOrigin(board.entry);
   points.push({ x: entryOrigin.x - PAD_LEFT + 2, y: entryOrigin.y + CELL / 2 }); // stub start
   let cur: { r: number; c: number } | null = board.entry;
   let comeFrom: number | null = W;
@@ -182,7 +151,7 @@ export function routePolyline(board: PublicBoard, marks: MarkMap): string | null
     comeFrom = nextDir === N ? S : nextDir === S ? N : nextDir === E ? W : E;
     cur = nxt;
   }
-  const exitOrigin = cellOrigin(board.size, board.exit);
+  const exitOrigin = cellOrigin(board.exit);
   points.push({ x: exitOrigin.x + CELL / 2, y: exitOrigin.y + PAD_BOTTOM - 2 }); // stub end
   return points.map((p) => `${p.x},${p.y}`).join(' ');
 }
@@ -197,6 +166,11 @@ export interface BoardProps {
   resolvedRoute: string | null;
 }
 
+/**
+ * role on the <svg> below is "group", NEVER "img". role="img" makes every
+ * descendant presentational, which would hide all 36-100 cell buttons — and
+ * their aria-labels — from assistive technology.
+ */
 export function Board({ board, marks, onTapCell, flashes, resolvedRoute }: BoardProps): JSX.Element {
   const size = board.size;
   const { rows, cols } = tallies(board, marks);
@@ -206,7 +180,7 @@ export function Board({ board, marks, onTapCell, flashes, resolvedRoute }: Board
   for (let r = 0; r < size; r++) {
     for (let c = 0; c < size; c++) {
       const key = keyOf(r, c);
-      const { x, y } = cellOrigin(size, { r, c });
+      const { x, y } = cellOrigin({ r, c });
       const isGiven = given.has(key);
       const mark = isGiven ? ({ kind: 'piece', piece: board.givens.find((g) => g.cell.r === r && g.cell.c === c)?.piece } as Mark) : marks.get(key) ?? { kind: 'empty' };
       const flash = flashes.has(key) ? ' sb-flash' : '';
@@ -262,8 +236,8 @@ export function Board({ board, marks, onTapCell, flashes, resolvedRoute }: Board
   }
 
   // Terminal stubs — the red signal line off the grid edge.
-  const entryO = cellOrigin(size, board.entry);
-  const exitO = cellOrigin(size, board.exit);
+  const entryO = cellOrigin(board.entry);
+  const exitO = cellOrigin(board.exit);
   const stubs = (
     <g className="sb-track sb-track--terminal">
       <line x1={entryO.x} y1={entryO.y + CELL / 2} x2={entryO.x - PAD_LEFT + 4} y2={entryO.y + CELL / 2} />
@@ -284,12 +258,12 @@ export function Board({ board, marks, onTapCell, flashes, resolvedRoute }: Board
   const pills: JSX.Element[] = [];
   for (let c = 0; c < size; c++) {
     pills.push(
-      <CountPill key={`c${c}`} x={c * CELL + CELL / 2} y={-PAD_TOP + 12} state={countState(board.colCounts[c] ?? 0, cols[c] ?? 0)} count={board.colCounts[c] ?? 0} />,
+      <CountPill key={`c${c}`} x={c * CELL + CELL / 2} y={COL_PILL_CY} state={countState(board.colCounts[c] ?? 0, cols[c] ?? 0)} count={board.colCounts[c] ?? 0} />,
     );
   }
   for (let r = 0; r < size; r++) {
     pills.push(
-      <CountPill key={`r${r}`} x={size * CELL + PAD_RIGHT - 24} y={r * CELL + CELL / 2} state={countState(board.rowCounts[r] ?? 0, rows[r] ?? 0)} count={board.rowCounts[r] ?? 0} />,
+      <CountPill key={`r${r}`} x={rowPillCx(size)} y={r * CELL + CELL / 2} state={countState(board.rowCounts[r] ?? 0, rows[r] ?? 0)} count={board.rowCounts[r] ?? 0} />,
     );
   }
 
@@ -297,8 +271,8 @@ export function Board({ board, marks, onTapCell, flashes, resolvedRoute }: Board
     <svg
       className="sb-grid"
       viewBox={svgViewBox(size)}
-      role="img"
-      aria-label={`daily board, ${size} by ${size}`}
+      role="group"
+      aria-label={`puzzle board, ${size} by ${size}`}
     >
       <defs>
         <pattern id="sb-hatch" width={8} height={8} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -362,21 +336,19 @@ export type VerifyResult = VerifyResponse;
  */
 export function MiniRoute({
   size,
-  placements,
+  paths,
   entry,
   exit,
 }: {
   size: number;
-  placements: Array<{ cell: Cell; piece: Piece }>;
+  /** Pre-drawn SVG path strings (shared/geometry routePathsFor). Display only:
+   *  there is no cell/piece structure here to post back to /api/verify. */
+  paths: string[];
   entry: Cell;
   exit: Cell;
 }): JSX.Element {
-  const paths = placements.map((p, i) => {
-    const { x, y } = cellOrigin(size, p.cell);
-    return <path key={i} className="sb-track" d={piecePath(p.piece, x, y)} />;
-  });
-  const entryO = cellOrigin(size, entry);
-  const exitO = cellOrigin(size, exit);
+  const entryO = cellOrigin(entry);
+  const exitO = cellOrigin(exit);
   // Room for the entrance/exit stubs and signal dots so nothing clips
   // (🟡 review L7).
   const PAD = 30;
@@ -387,7 +359,9 @@ export function MiniRoute({
       role="img"
       aria-label={`finished route, ${size} by ${size}`}
     >
-      {paths}
+      {paths.map((d, i) => (
+        <path key={i} className="sb-track" d={d} />
+      ))}
       <g className="sb-track sb-track--terminal">
         <line x1={entryO.x} y1={entryO.y + CELL / 2} x2={entryO.x - 18} y2={entryO.y + CELL / 2} />
         <circle cx={entryO.x - 20} cy={entryO.y + CELL / 2} r={6} />
