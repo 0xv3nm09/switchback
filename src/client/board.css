@@ -58,31 +58,29 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+.sb-button,
+.sb-cardbtn,
+.sb-day {
+  transition: transform var(--sb-dur-instant) var(--sb-ease);
+}
+.sb-button:active:not(:disabled),
+.sb-cardbtn:active,
+.sb-day:active {
+  transform: scale(0.97);
+}
+.sb-button:focus-visible,
+.sb-cardbtn:focus-visible,
+.sb-day:focus-visible {
+  outline: none;
+  box-shadow: var(--sb-focus-ring);
+}
 
 /* ---- The board: counts gutter + SVG grid --------------------------------- */
+/* The counts are drawn inside the SVG (Board.tsx CountPill), so there is no
+   separate gutter to lay out any more — the board is a single child. */
 .sb-boardwrap {
   display: grid;
-  grid-template-columns: 1fr auto;
-  grid-template-rows: auto 1fr;
   gap: var(--sb-space-1);
-}
-
-.sb-colcounts {
-  grid-column: 1;
-  display: grid;
-  /* one column per puzzle column; cell width tracks the SVG below */
-}
-
-.sb-rowcounts {
-  grid-column: 2;
-  display: grid;
-  align-content: start;
-}
-
-.sb-countcell {
-  display: grid;
-  place-items: center;
-  min-inline-size: var(--sb-cell-min);
 }
 
 /* The SVG board */
@@ -104,6 +102,15 @@
   cursor: default;
 }
 
+/* Keyboard focus on a board cell. MUST be `outline`, not the --sb-focus-ring
+   box-shadow: SVG elements do not paint CSS box-shadow, so a shadow-based ring
+   draws nothing here (and Safari gives SVG no default focus ring at all).
+   Negative offset keeps the ring inside the cell so it never clips. */
+.sb-hit:focus-visible {
+  outline: 3px solid var(--sb-line-2);
+  outline-offset: -4px;
+}
+
 .sb-given-hatch {
   fill: url(#sb-hatch);
   opacity: 0.55;
@@ -113,7 +120,7 @@
   animation: sb-flash var(--sb-dur-quick) var(--sb-ease) 2;
 }
 @keyframes sb-flash {
-  50% { fill: rgb(26 95 191 / 0.14); }
+  50% { fill: color-mix(in srgb, var(--sb-line-2) 14%, transparent); }
 }
 
 /* ---- Cue, status, offence lines ----------------------------------------- */
