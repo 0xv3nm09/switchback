@@ -17,7 +17,7 @@
      subreddit is live. Do not ship a placeholder link — an empty line is
      better than a 404 in front of a judge. -->
 
-**Docs:** [Evidence map](docs/EVIDENCE.md) (criteria → proof) · [Diagrams](docs/DIAGRAMS.md) · [Architecture](docs/ARCHITECTURE.md) · [Compliance](docs/COMPLIANCE.md) · [Build feedback](docs/FEEDBACK.md) · [Results](docs/RESULTS.md)
+**Docs:** [Evidence map](docs/EVIDENCE.md) (criteria → proof) · [Diagrams](docs/DIAGRAMS.md) · [Architecture](docs/ARCHITECTURE.md) · [Compliance](docs/COMPLIANCE.md) · [Build feedback](docs/FEEDBACK.md) (9 platform issues, with repros) · [Results](docs/RESULTS.md)
 
 ---
 

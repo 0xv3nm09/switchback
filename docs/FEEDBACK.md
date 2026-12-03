@@ -6,6 +6,24 @@ built for the Game of the Day Hackathon (submission window Nov 11 – Dec 8,
 (darwin arm64, Node 26). Dated; each entry states the issue, the impact, the
 workaround we shipped, and what would have prevented it.
 
+Nine issues, grouped by where they bite:
+
+| # | Where | One line |
+|---|---|---|
+| [1](#1-the-vite-plugin-drops-the-shared-css-chunk-from-one-entrypoints-html--the-post-ships-unstyled) | Build | A post can ship completely unstyled with a green build |
+| [2](#2-the-client-context-object-is-undefined-outside-the-webview-host) | Client | `context` is undefined outside the webview host |
+| [3](#3-journeys-is-documented-but-the-client-module-is-not-in-the-public-npm-surface) | Analytics | Journeys is documented ahead of its public npm surface |
+| [4](#4-the-devvit-vite-plugin-rejects-every-command-except-vite-build) | Build | The plugin rejects every command except `vite build` |
+| [5](#5-npm-11-blocks-esbuilds-postinstall-by-default) | Toolchain | npm 11 blocks esbuild's postinstall by default |
+| [6](#6-the-only-documented-way-to-authenticate-also-scaffolds-a-new-project-over-you) | Onboarding | The only documented way to log in also scaffolds over you |
+| [7](#7-devvitjson-schema-errors-print-the-regex-not-the-expected-form) | CLI | Schema errors print the regex, not the expected form |
+| [8](#8-devvit-upload-rewrote-the-projects-licence) | CLI | `devvit upload` rewrote the project's licence |
+| [9](#9-upload-warnings-describe-the-symptom-not-the-cause) | CLI | Warnings whose suggested action cannot resolve them |
+
+**Issues 6 to 9 were all hit in a single hour**, on the day of our first
+upload — the onboarding path and the first-upload path are where this platform
+costs a new developer the most time.
+
 ---
 
 ## 1. The Vite plugin drops the shared CSS chunk from one entrypoint's HTML — the post ships unstyled
@@ -106,3 +124,96 @@ workaround we shipped, and what would have prevented it.
 - **Workaround.** Approve the packages once per machine.
 - **Suggestion.** Ship an `npm-scripts` approval note in the templates, or
   vendor the binary resolution so esbuild does not need a postinstall at all.
+
+## 6. The only documented way to authenticate also scaffolds a new project over you
+
+**Dec 3 2026 · `developers.reddit.com/new`, CLI 0.15.3**
+
+![The template picker at developers.reddit.com/new: four web templates — React, Three.js, Vibe Coding and Bare — each one creating a new project folder. There is no option for "I already have an app".](screenshots/feedback-devvit-new.png)
+
+- **Issue.** Every quickstart — the main one, Unity, GameMaker, Mod Tool —
+  opens with "Go to developers.reddit.com/new and choose the *X* template."
+  That page is also where a first-time developer authenticates: the wizard
+  writes the token to `~/.devvit/token` as step one, then fetches a template,
+  writes it to a new directory and runs `npm install`. The three actions are
+  welded together. A developer who already has a project and simply needs a
+  token lands on a template picker with no "I already have an app" door.
+- **Impact.** We burned most of an hour on this on the day we uploaded, with
+  five days left. The reasonable-looking move — pick the template closest to
+  your stack — scaffolds a second, empty project beside three weeks of work.
+  `npx devvit login` does exactly what is needed and nothing else, but it is
+  documented in the FAQ rather than in any quickstart, so it is only findable
+  if you already know it exists.
+- **Workaround.** `npx devvit login`, then `npx devvit upload` from the
+  existing project.
+- **Suggestion.** Add a sentence to the quickstarts: *"Already have a project?
+  Run `npx devvit login` instead."* Or give `/new` a fifth card — "Connect an
+  existing project" — that authenticates and stops. The cost of the current
+  design is highest for exactly the developers you least want to lose: the
+  ones who already built something.
+
+## 7. `devvit.json` schema errors print the regex, not the expected form
+
+**Dec 3 2026 · CLI 0.15.3**
+
+- **Issue.** `dev.subreddit` set to `"r/switchback_dev"` fails the upload with:
+
+  ```
+  Error: dev.subreddit does not match pattern "^[a-zA-Z0-9][a-zA-Z0-9_]*$"
+  ```
+
+  The value is wrong only because of the `r/` prefix — the form every Reddit
+  surface displays, and the form the `devvit playtest r/sub` CLI argument
+  itself accepts. The message gives a character class and leaves the developer
+  to work out that the leading `r/` is what broke it.
+- **Impact.** Minor in isolation; it lands at the worst moment, because the
+  first thing it blocks is your first upload.
+- **Workaround.** Drop the prefix: `"switchback_dev"`.
+- **Suggestion.** Say what was expected rather than what was matched against —
+  *"dev.subreddit should be the bare name, without the r/ prefix (got
+  'r/switchback_dev', expected 'switchback_dev')"*. Better still, accept the
+  prefix and strip it: the CLI already accepts `r/` in the same position.
+
+## 8. `devvit upload` rewrote the project's licence
+
+**Dec 3 2026 · CLI 0.15.3**
+
+- **Issue.** The first `devvit upload` renamed the app (expected — our name was
+  taken) and rewrote `package.json` to match. It also inserted
+  `"license": "BSD-3-Clause"` into a project whose `LICENSE` file, README and
+  compliance doc all say MIT. We did not ask for a licence, and did not have
+  one in `package.json` for it to preserve.
+- **Impact.** The repository then asserted two different licences in two
+  places. We caught it in review; a submission that did not would have shipped
+  a licence conflict into judging, and `BSD-3-Clause` is Devvit's own licence,
+  so the provenance looks deliberate rather than accidental.
+- **Workaround.** Set it back to `MIT` and keep it in the diff review.
+- **Suggestion.** Never write a `license` field the developer did not set. If
+  a value is genuinely required for packaging, default it to `UNLICENSED` or
+  read the repository's `LICENSE` file — a licence is a legal statement, not a
+  packaging default.
+
+## 9. Upload warnings describe the symptom, not the cause
+
+**Dec 3 2026 · CLI 0.15.3**
+
+- **Issue.** A successful first upload ended with:
+
+  ```
+  Warning: We couldn't find the default playtest subreddit for switchback-daily,
+  but one will be created during your next `devvit upload` or `devvit playtest`.
+  Warning: We couldn't install your app to the new playtest subreddit, but you
+  can still do so manually.
+  ```
+
+  Both warnings had one cause: `dev.subreddit` named a subreddit that did not
+  exist, and an explicit value overrides the auto-generated playtest subreddit.
+  Neither warning mentions `dev.subreddit`, so the stated remedy — run it again
+  — would have reproduced the same two warnings indefinitely.
+- **Impact.** A developer following the advice loops. The real fix (remove or
+  correct `dev.subreddit`) is in the playtest documentation, two pages away
+  from the message.
+- **Suggestion.** Name the field: *"`dev.subreddit` is set to 'switchback_dev',
+  which does not exist or you do not moderate. Remove it to use an
+  auto-created playtest subreddit, or create that subreddit first."* A warning
+  whose suggested action cannot resolve it is worse than no warning.
