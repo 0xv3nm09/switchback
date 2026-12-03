@@ -2,12 +2,20 @@ import { PIECE_PORTS, N, E, S, W } from './pieces.js';
 import type { Cell, Piece } from './types.js';
 
 /**
- * The shareable text result (A1) — Wordle's growth mechanism, but better:
- * the route itself is a picture made of box-drawing characters.
+ * The shareable text result (A1) — Wordle's growth mechanism, adapted: the
+ * route itself is a picture made of box-drawing characters.
  *
- * Spoiler note: this prints the solved route, so it is meant for AFTER the
- * day is being discussed — the same trade every daily puzzle makes when it
- * publishes yesterday's answer. Stats lines are always factual (FR-43).
+ * It is NOT Wordle's trade. Wordle's grid is spoiler-free by construction —
+ * coloured squares, no letters. This grid is the answer. So every route row
+ * ships wrapped in Reddit's spoiler markup (`>!…!<`), which renders hidden
+ * until tapped: the result can be pasted into the day's own thread without
+ * spoiling it for anyone who has not played.
+ *
+ * Wrapped PER ROW on purpose. Reddit's spoiler syntax is reliable inline but
+ * not across newlines, so one span per row is what actually stays hidden.
+ * The header and stats lines sit outside the spoiler — they give away nothing
+ * and are what makes the paste readable as a result. Stats are always factual
+ * (FR-43).
  */
 
 const GLYPH: Record<string, string> = {
@@ -64,7 +72,7 @@ export function routeToShareText(input: {
 
   const lines = [
     `Switchback · ${dateLabel(input.date)} · ${input.difficulty} ${size}×${size} · ${input.timeLabel}`,
-    ...grid,
+    ...grid.map((row) => `>!${row}!<`),
     `${input.hints === 0 ? 'no hints' : `${input.hints} hint${input.hints === 1 ? '' : 's'}`}${input.streak !== undefined ? ` · streak ${input.streak}` : ''}`,
   ];
   return lines.join('\n');
