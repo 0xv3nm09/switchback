@@ -140,7 +140,7 @@ export function ResultCard({
           <p className="sb-cue" style={{ marginBottom: 0 }}>Your streak could not be saved right now.</p>
         ) : null}
         <button type="button" className="sb-button" style={{ marginTop: 'var(--sb-space-3)' }} onClick={() => void copyResult()}>
-          {copied ? 'Copied — paste it anywhere' : 'Copy result to share'}
+          {copied ? 'Copied — the route is hidden as a spoiler' : 'Copy result to share'}
         </button>
       </div>
 
@@ -162,9 +162,9 @@ export function ResultCard({
           <span className="sb-label">yesterday's board — {yesterday.date}</span>
           <MiniRoute
             size={yesterday.size}
-            placements={yesterday.solution}
-            entry={yesterday.solution[0]?.cell ?? { r: 0, c: 0 }}
-            exit={yesterday.solution[yesterday.solution.length - 1]?.cell ?? { r: 0, c: 0 }}
+            paths={yesterday.routePaths}
+            entry={yesterday.entry}
+            exit={yesterday.exit}
           />
           <p className="sb-cue" style={{ margin: 0 }}>
             {yesterday.medianMs !== undefined

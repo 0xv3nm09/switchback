@@ -1,4 +1,4 @@
-import type { Cell, DeductionStep, Difficulty, Mark, NotRecordedReason, Piece, Placement, PublicBoard, SubmittedMark } from './types.js';
+import type { Cell, DeductionStep, Difficulty, Mark, NotRecordedReason, Placement, PublicBoard, SubmittedMark } from './types.js';
 
 /**
  * The wire contract between the client and the server. Types only — no
@@ -76,7 +76,14 @@ export type YesterdayResponse = {
   date: string;
   difficulty: Difficulty;
   size: number;
-  solution: Array<{ cell: Cell; piece: Piece }>;
+  /** Yesterday's finished route as DRAWN path strings, not placements. The
+   *  result card needs a picture; sending `Array<{cell,piece}>` would hand the
+   *  client a payload it could post straight back to /api/verify and claim a
+   *  streak bit for a board it never solved. */
+  routePaths: string[];
+  /** Public board data (never secret) — the mini route draws its terminals. */
+  entry: Cell;
+  exit: Cell;
   medianMs?: number;
   solvers?: number;
 };

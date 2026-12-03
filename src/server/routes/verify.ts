@@ -29,7 +29,11 @@ export const verifyRoutes = new Hono();
 
 verifyRoutes.post('/verify', async (c) => {
   const req = c.req.json<VerifyRequest>();
-  const { placements, elapsedMs, date: explicit, practice } = await req;
+  const { placements, elapsedMs, date: explicit, practice: practiceRaw } = await req;
+  // Clamp to the real tiers, as board.ts / chain.ts / start.ts do. Only the
+  // cache is read here so a bogus value could never generate, but the four
+  // entry points should not disagree about what a valid tier is.
+  const practice = practiceRaw === 6 || practiceRaw === 7 || practiceRaw === 8 ? practiceRaw : undefined;
   const date = requestPuzzleDate(explicit);
   const board = await loadBoard(date, practice);
   if (!board)
@@ -76,6 +80,14 @@ verifyRoutes.post('/verify', async (c) => {
     notRecordedBecause = 'anonymous';
   }
 
+  // The anti-cheat floor applies to every verified solve, archive included:
+  // an archive solve credits a streak bit, so it needs the same plausibility
+  // check the leaderboard gets (audit v18.1 §3A). Previously this lived inside
+  // the `today` branch, so archive solves skipped it entirely.
+  const floor = minSolveMs(board);
+  const belowFloor = timeMs !== undefined && timeMs < floor;
+  if (belowFloor && notRecordedBecause === undefined) notRecordedBecause = 'below-floor';
+
   if (userId && today) {
     const prior = await storedTime(date, userId);
     if (prior !== null) {
@@ -86,35 +98,30 @@ verifyRoutes.post('/verify', async (c) => {
       rank = r?.rank;
       total = r?.total;
     } else if (notRecordedBecause === undefined) {
-      const floor = minSolveMs(board);
-      if (timeMs !== undefined && timeMs < floor) {
-        notRecordedBecause = 'below-floor';
+      const ok = timeMs !== undefined ? await recordSolve(date, userId, timeMs) : false;
+      if (ok) {
+        recorded = true;
+        const r = await rankOf(date, userId);
+        rank = r?.rank;
+        total = (await totalFor(date)) ?? r?.total;
       } else {
-        const ok =
-          timeMs !== undefined
-            ? await recordSolve(date, userId, timeMs)
-            : false;
-        if (ok) {
-          recorded = true;
-          const r = await rankOf(date, userId);
-          rank = r?.rank;
-          total = (await totalFor(date)) ?? r?.total;
-        } else {
-          notRecordedBecause = 'storage-failed';
-        }
+        notRecordedBecause = 'storage-failed';
       }
     }
   } else if (!today && notRecordedBecause === undefined) {
     notRecordedBecause = practice ? 'practice' : 'archive';
   }
 
-  // --- Streak: every verified solve sets its puzzle-date bit (FR-22, T-22),
-  // today or archive alike, leaderboard recorded or not. Practice solves set
-  // nothing — the streak counts the day's own board, not warm-ups. ---
+  // --- Streak: a verified solve sets its puzzle-date bit (FR-22, T-22), today
+  // or archive alike, leaderboard recorded or not. Practice solves set nothing
+  // — the streak counts the day's own board, not warm-ups. A solve below the
+  // floor sets nothing either: the streak is a claim about days played, and an
+  // impossibly fast solve is not evidence of one. The current streak is still
+  // reported so the card can show it without crediting this round. ---
   let streak: number | undefined;
   let streakRecorded = false;
   if (userId && !practice) {
-    streakRecorded = await markSolved(userId, date);
+    if (!belowFloor) streakRecorded = await markSolved(userId, date);
     streak = await currentStreak(userId, postPuzzleDate());
   }
 
