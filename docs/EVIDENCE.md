@@ -84,6 +84,8 @@ the server's own copy.
 
 ![How a day works](diagrams/how-it-works.svg)
 
+The trust boundaries and the exact solve sequence are in [DIAGRAMS.md](DIAGRAMS.md).
+
 ---
 
 ## Known gaps — documented not hidden

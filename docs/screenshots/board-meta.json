@@ -1,0 +1,9 @@
+{
+  "renderedFrom": "2019-07-04",
+  "note": "Never a live puzzle date — see the header of scripts/render-art.ts.",
+  "size": 7,
+  "difficulty": "medium",
+  "givens": 7,
+  "routeLength": 33,
+  "minDeductionSteps": 27
+}
