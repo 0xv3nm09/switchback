@@ -311,7 +311,17 @@ function BoardApp({ initialDate }: { initialDate?: string | undefined }): JSX.El
 
       {mode === 'inline' ? (
         boardResp?.mode !== 'practice' ? (
-          <p className="sb-tagline">The daily transit puzzle — everyone on Reddit plays the same board.</p>
+          // The rules live HERE, not only in the expanded view's "How to play".
+          // Inline is where a cold player — and a judge — meets the game, and a
+          // grid of numbers explains nothing on its own. One line, so the board
+          // still clears the fold (FR-03).
+          <p className="sb-tagline">
+            <strong className="sb-tagline-rule">
+              Tap squares to lay one continuous track between the two signals.
+            </strong>{' '}
+            The numbers count track pieces in each row and column — everyone on Reddit
+            plays the same board today.
+          </p>
         ) : null
       ) : (
         <HomeHero board={board} streak={boardResp?.streak ?? null} solvedAlready={boardResp?.solvedAlready ?? false} />

@@ -352,6 +352,14 @@
   margin: 0;
   font-size: var(--sb-text-sm);
   color: var(--sb-ink-soft);
+  text-wrap: pretty;
+}
+
+/* The instruction half of the tagline. Full-ink and bold so the one sentence
+   a first-time player needs is the one their eye lands on first. */
+.sb-tagline-rule {
+  color: var(--sb-ink);
+  font-weight: var(--sb-weight-bold);
 }
 
 /* ---- Preview harness chip — honest labelling of seeded states ------------ */

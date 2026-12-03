@@ -36,7 +36,7 @@ Statuses: `✅` done and checkable · `⚠️` partial, with the gap named · `�
 | **Inline-mode constraints respected structurally**: tap only, no drag, no `touch-action`, no `overscroll-behavior`, no overflow container, no fixed viewport height | ✅ | [`board.css`](../src/client/board.css) — the forbidden properties are named in comments so they are not reintroduced |
 | Failures are reported honestly rather than swallowed — every unrecorded solve carries a reason | ✅ | `NotRecordedReason` in [`src/shared/types.ts`](../src/shared/types.ts); `notRecordedBecause` in [`routes/verify.ts`](../src/server/routes/verify.ts) |
 | Build problems and platform friction written up during the build, not after | ✅ | [`docs/FEEDBACK.md`](FEEDBACK.md) |
-| Rules are reachable in the **inline** view without expanding first | ❌ | "How to play" currently lives in the expanded landing and is collapsed by default — see [known gaps](#known-gaps--documented-not-hidden) |
+| Rules are reachable in the **inline** view without expanding first | ✅ | the instruction line above the board in [`BoardApp.tsx`](../src/client/components/BoardApp.tsx); the longer "How to play" stays in the expanded view |
 
 ## Reddit-y
 
@@ -89,12 +89,6 @@ The trust boundaries and the exact solve sequence are in [DIAGRAMS.md](DIAGRAMS.
 ---
 
 ## Known gaps — documented not hidden
-
-**Rules are one tap too deep.** "How to play" sits in the expanded view's
-landing hero and is collapsed by default, so a player meeting the inline post
-sees a grid and numbers with no statement of the rules. For a game that has to
-explain itself in seconds this is the sharpest edge left, and it is a layout
-change rather than a mechanic one.
 
 **It is a single-player puzzle.** Everyone solves the same board and compares
 times, but nothing one player does changes another player's game. That was a
