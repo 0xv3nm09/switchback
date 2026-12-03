@@ -1,13 +1,15 @@
 # Submission runbook — the account-gated sequence, in order
 
-Everything here needs your Reddit/Devvit account. The repo side is done;
-this file is the checklist for the surface that actually gets judged.
+The repo side is complete; this file tracks the account-gated surface that
+actually gets judged.
 **Archive depth is the one resource that cannot be recovered — the earlier
 the cron runs, the more real history judging day shows (FR-41, FR-43).**
 
-Status at Nov 18: nothing has been uploaded or rendered on a real device
-yet. Timeline (v2.1) calls this Phase 1 — the Stage-1 pass/fail gate — and
-it is still the highest-value hour available.
+Status at Dec 3: the app is uploaded to Devvit as `switchback-daily`
+(v0.0.1) and its listing is live at
+https://developers.reddit.com/apps/switchback-daily. Remaining: a public
+demo subreddit under 200 members with the app installed, a live post, and
+the cron confirmed firing.
 
 ---
 

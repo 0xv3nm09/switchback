@@ -14,7 +14,7 @@ import {
 } from '../src/shared/geometry.js';
 
 /**
- * Regression cover for audit v18.2 §3: the column count pill's over-state dot
+ * Regression cover: the column count pill's over-state dot
  * rises above the pill's own box, and at the original padding it fell outside
  * the viewBox entirely — so FR-16's third colour-free cue never rendered on
  * the column axis. These assertions fail if anyone retunes the padding without
@@ -70,7 +70,7 @@ describe('row count pills were never clipped, and still are not', () => {
   }
 });
 
-describe('routePathsFor is display-only (audit v18.1 §3A)', () => {
+describe('routePathsFor is display-only', () => {
   it('emits one drawn path per placement, with no cell or piece structure', () => {
     const paths = routePathsFor([
       { cell: { r: 0, c: 0 }, piece: 'H' },

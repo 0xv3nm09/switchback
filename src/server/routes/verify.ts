@@ -82,8 +82,8 @@ verifyRoutes.post('/verify', async (c) => {
 
   // The anti-cheat floor applies to every verified solve, archive included:
   // an archive solve credits a streak bit, so it needs the same plausibility
-  // check the leaderboard gets (audit v18.1 §3A). Previously this lived inside
-  // the `today` branch, so archive solves skipped it entirely.
+  // check the leaderboard gets. This previously lived inside the `today`
+  // branch, so archive solves skipped it entirely.
   const floor = minSolveMs(board);
   const belowFloor = timeMs !== undefined && timeMs < floor;
   if (belowFloor && notRecordedBecause === undefined) notRecordedBecause = 'below-floor';

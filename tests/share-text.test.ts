@@ -72,7 +72,7 @@ describe('routeToShareText (A1)', () => {
   });
 });
 
-describe('spoiler safety (audit v18.1 §3B)', () => {
+describe('spoiler safety', () => {
   const text = routeToShareText({
     date: '2026-11-14',
     size,

@@ -211,7 +211,7 @@ export function Board({ board, marks, onTapCell, flashes, resolvedRoute }: Board
 
       // Tap target (FR-14, FR-15). Keyboard-operable for accessibility.
       // Fixed tiles respond with the gentle flash cue only (FR-15) — the
-      // tap handler routes them there without changing the tile (🟡 review L6).
+      // tap handler routes them there without changing the tile.
       cells.push(
         <rect
           key={`hit${key}`}
@@ -349,8 +349,7 @@ export function MiniRoute({
 }): JSX.Element {
   const entryO = cellOrigin(entry);
   const exitO = cellOrigin(exit);
-  // Room for the entrance/exit stubs and signal dots so nothing clips
-  // (🟡 review L7).
+  // Room for the entrance/exit stubs and signal dots so nothing clips.
   const PAD = 30;
   return (
     <svg
