@@ -28,8 +28,8 @@ form/survey field · ⚠️ monitored.
 | 29 | Use Interactive Posts | ✅ | `post.entrypoints` (4 entries), `default` inline-playable |
 | 30 | "Daily Game" = bite-sized daily loop, variety, replayability, integrated into Reddit | ✅ | One board/day, three tiers, streaks, archive, leaderboard, comment/follow prompts |
 | 31 | Bonus: Reddit-native features (journeys, flair, comments, snoovatars, streaks) | ✅ partial | comments ✓, streaks ✓, journeys instrumented (façade); flair deferred (needs a new `asUser` scope — decision D-011); snoovatars considered (context exposes `snoovatar` — leaderboard avatars are a one-hour add if wanted) |
-| 32 | Must install, run consistently, function as depicted | ✅ offline · 🔜 platform | preview harness + visual QA receipts; on-device pass pending |
-| 33 | Must run on the intended platform | 🔜 | playtest on desktop/iOS/Android |
+| 32 | Must install, run consistently, function as depicted | ✅ | preview harness + visual QA receipts offline; **on-device pass Dec 7** — installed from the App Directory, post renders, tap cycle and route formation confirmed on a phone |
+| 33 | Must run on the intended platform | ✅ | verified Dec 7 on desktop web (signed out and in) and in the Reddit mobile app, scrolled to in a feed — inline post renders, the feed still scrolls over it, taps place track |
 | 34 | Newly created or significantly updated after Nov 11; explain significant updates | ✅ | git history starts Nov 14 (5+ commits), `CHANGELOG.md` is the dated explanation, `docs/records/` carries the full planning/review trail |
 | 35 | Projects that won previous Reddit hackathons ineligible | ✅ | new project, no prior wins |
 | 36 | Third-party SDKs/APIs authorised under their terms | ✅ | runtime deps only: `@devvit/*` (BSD-3), hono (MIT), react (MIT); no third-party assets or data |
