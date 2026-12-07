@@ -15,7 +15,7 @@
 **Play today's board:** [r/switchback_daily](https://www.reddit.com/r/switchback_daily/) · **[Today's post](https://www.reddit.com/r/switchback_daily/comments/1yex677/switchback_20261207/)**
 **App listing:** [developers.reddit.com/apps/switchback-daily](https://developers.reddit.com/apps/switchback-daily)
 
-**Docs:** [Evidence map](docs/EVIDENCE.md) (criteria → proof) · [Diagrams](docs/DIAGRAMS.md) · [Architecture](docs/ARCHITECTURE.md) · [Compliance](docs/COMPLIANCE.md) · [Build feedback](docs/FEEDBACK.md) (9 platform issues, with repros) · [Results](docs/RESULTS.md)
+**Docs:** [Evidence map](docs/EVIDENCE.md) (criteria → proof) · [Diagrams](docs/DIAGRAMS.md) · [Architecture](docs/ARCHITECTURE.md) · [Compliance](docs/COMPLIANCE.md) · [Build feedback](docs/FEEDBACK.md) (12 platform issues, with repros) · [Results](docs/RESULTS.md)
 
 ---
 

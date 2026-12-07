@@ -6,7 +6,7 @@ built for the Game of the Day Hackathon (submission window Nov 11 – Dec 8,
 (darwin arm64, Node 26). Dated; each entry states the issue, the impact, the
 workaround we shipped, and what would have prevented it.
 
-Nine issues, grouped by where they bite:
+Twelve issues, grouped by where they bite:
 
 | # | Where | One line |
 |---|---|---|
@@ -19,10 +19,15 @@ Nine issues, grouped by where they bite:
 | [7](#7-devvitjson-schema-errors-print-the-regex-not-the-expected-form) | CLI | Schema errors print the regex, not the expected form |
 | [8](#8-devvit-upload-rewrote-the-projects-licence) | CLI | `devvit upload` rewrote the project's licence |
 | [9](#9-upload-warnings-describe-the-symptom-not-the-cause) | CLI | Warnings whose suggested action cannot resolve them |
+| [10](#10-playtest-subreddits-are-created-private-and-making-one-public-takes-24-hours) | **Playtest** | **Generated subreddits are private; going public takes 24h** |
+| [11](#11-devvit-upload-does-not-update-existing-installations-and-nothing-says-so) | CLI | `upload` leaves installs on the old version, silently |
+| [12](#12-the-per-subreddit-isolation-of-redis-is-ambiguous-in-the-docs) | Redis | Isolation guarantee is ambiguous (reported, not reproduced) |
 
 **Issues 6 to 9 were all hit in a single hour**, on the day of our first
-upload — the onboarding path and the first-upload path are where this platform
-costs a new developer the most time.
+upload, and **10 and 11 on the morning of the deadline**. The onboarding path,
+the first-upload path and the playtest-subreddit default are where this
+platform costs a new developer the most time — issue 10 nearly cost us the
+submission entirely.
 
 ---
 
@@ -217,3 +222,81 @@ costs a new developer the most time.
   which does not exist or you do not moderate. Remove it to use an
   auto-created playtest subreddit, or create that subreddit first."* A warning
   whose suggested action cannot resolve it is worse than no warning.
+
+## 10. Playtest subreddits are created private, and making one public takes 24 hours
+
+**Dec 7 2026 · CLI 0.15.3 · the day before the deadline**
+
+- **Issue.** `devvit playtest` creates a subreddit for you. It is created
+  **private**. The hackathon requires a **public** test subreddit under 200
+  members for judging, so the subreddit the platform makes for you does not
+  satisfy the rules it is being used for. Worse, converting an existing
+  private subreddit to public is gated behind a request that Reddit says takes
+  **up to 24 hours**.
+- **Impact.** This is the single most expensive thing that happened to us. We
+  believed the test subreddit was ready for five days. It was invisible: a
+  signed-out visitor got *"This community is private and only approved members
+  can view."* We found it on the morning of the deadline, with the fix behind a
+  24-hour queue we could not accelerate. We were not alone — another entry in
+  this same hackathon published the same finding: *"The playtest subreddit that
+  Devvit creates starts out Private, which does not satisfy the Testing
+  section's request for a public subreddit."* Two independent teams losing days
+  to the same default is a platform problem, not two coincidences.
+- **Workaround.** Create a subreddit by hand, choose **Public** at creation
+  (new subreddits skip the review that conversions trigger), then
+  `devvit install r/<sub>`. Ten minutes, and it leaves the playtest subreddit
+  stranded.
+- **Suggestion, in order of value.** (1) Print a line at the end of
+  `devvit playtest` saying the subreddit is private and what that means for
+  anyone trying to share it. (2) Offer `devvit playtest --public`. (3) Best of
+  all: for an app whose own config declares a daily scheduler and a public
+  game, default the generated subreddit to public. The current default is the
+  wrong one for the single most common thing people build on this platform.
+
+## 11. `devvit upload` does not update existing installations, and nothing says so
+
+**Dec 7 2026 · CLI 0.15.3**
+
+- **Issue.** `devvit upload` builds, bumps the version and publishes it, ending
+  with a cheerful *"✨ Visit … to view your app!"* The subreddits where the app
+  is already installed stay on the **old** version until you separately run
+  `devvit install`. Nothing in the upload output mentions this.
+- **Impact.** We pushed a significant UX fix, ran `devvit upload`, watched it
+  succeed, opened the live post — and spent time confused about why the old
+  text was still there. The post was rendering 0.0.1 while the directory held
+  0.0.2. On a deadline this is the kind of thing that makes you doubt your own
+  build rather than suspect the deploy step. It is also silent in the dangerous
+  direction: you believe a fix is live when it is not.
+- **Workaround.** Always follow `devvit upload` with `devvit install r/<sub>`.
+  Pleasingly, `devvit install` *does* report this well — *"Currently on version
+  0.0.1 … Successfully installed version 0.0.2!"* — which is exactly the
+  information the upload step should have hinted at.
+- **Suggestion.** End a successful upload with the installations that are now
+  behind: *"3 subreddits are still on 0.0.1. Run `devvit install r/x` to update
+  them."* The CLI already knows this — `devvit list installs` prints it.
+
+## 12. The per-subreddit isolation of Redis is ambiguous in the docs
+
+**Dec 7 2026 · `@devvit/web/server` 0.15.3 · reported, not reproduced**
+
+- **Issue.** The docs describe Redis as scoped per installation, which implies
+  a daily-post guard keyed `post:<date>` is safe. Another Devvit daily game in
+  this hackathon reported otherwise: *"Avoiding duplicate daily posts in
+  multi-subreddit installs. I solved this with
+  `daily-puzzle-post:<subreddit>:<date>` guards. The docs say the redis
+  instances are separate per subreddit, but I think I saw different behavior."*
+  **We did not reproduce this** — we are reporting the ambiguity, not a
+  confirmed defect.
+- **Impact.** The failure it would cause is silent and severe: the first
+  subreddit to publish a date claims the key, and every other install skips its
+  own daily post with no error. An app installed in both a playtest subreddit
+  and a public one — the normal shape, given issue 10 — is exactly the case
+  that would break, and the subreddit that goes quiet could be the one being
+  judged. Not being sure was enough to make us scope our keys defensively,
+  which costs nothing if the docs are right and saves the submission if they
+  are not.
+- **Suggestion.** State the isolation guarantee explicitly and testably: is the
+  keyspace partitioned per installation, per app, or per app-subreddit pair?
+  One sentence in the Redis docs would let people stop guessing — and if the
+  guarantee is weaker than it reads, say so loudly, because the apps that break
+  are daily-posting ones, which is most of this hackathon.
