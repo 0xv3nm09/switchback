@@ -15,7 +15,7 @@
     "gen:verify": "node --import tsx scripts/verify-generator.ts",
     "dashboard": "node --import tsx scripts/generate-dashboard.ts",
     "preview": "npm run build && node --import tsx scripts/preview-server.ts",
-    "art": "tsx scripts/render-art.ts && python3 scripts/make-diagram.py",
+    "art": "tsx scripts/render-art.ts && python3 scripts/make-diagram.py && python3 scripts/make-icon.py",
     "results": "node --import tsx scripts/render-results.ts",
     "upload": "devvit upload"
   },
