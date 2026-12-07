@@ -1,6 +1,6 @@
 # Results — measured, not claimed
 
-**Receipt:** `evidence/generator-latest.json`, generated `2026-11-14T13:29:20.674Z`
+**Receipt:** `evidence/generator-latest.json`, generated `2026-12-07T06:52:35.760Z`
 by `npm run gen:verify -- 1000` on 7 workers. Every number
 below is rendered from that file — regenerate both with
 `npm run gen:verify -- 1000 && npm run results`.
@@ -21,8 +21,8 @@ boards from 2026-11-16, across all three published tiers.
 | medium | 714 / 714 |
 | hard | 143 / 143 |
 
-Generation time: p50 **55 ms**, p95 **6541 ms** per
-board; wall clock 1083s across 7 workers.
+Generation time: p50 **68 ms**, p95 **6217 ms** per
+board; wall clock 1048s across 7 workers.
 
 _No failures._
 
