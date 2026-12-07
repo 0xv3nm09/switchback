@@ -99,15 +99,20 @@ judged in an empty subreddit.
 **Consequences:** FR-06 is trivially true; the roadmap section in the README
 carries them.
 
-## D-010 — Git stays private until the owner says otherwise
+## D-010 — Git private until the owner flips it (flip executed Dec 7)
 
 **Context:** the public repository link is optional in the rules (rule 43);
 judges score from the demo link; provenance (rule 34) is satisfied by the
 local history.
-**Decision:** local commits only, no remote, no push — the link goes on the
-Devpost form only when the owner flips the switch.
-**Consequences:** R8 stays optional-and-unmet until then; everything else
-(evidence, records, CI config) is committed and ready to push unchanged.
+**Decision:** private through the build; pushed to
+`github.com/0xv3nm09/switchback` (private) on Nov 20; made **public on
+Dec 7** on the owner's instruction, after a final secrets/personal-info
+scan. The link may now go on the Devpost form.
+**Consequences:** the Nov 15 commits carry the laptop-default git identity
+(`Muhammad Omaid <v3nm@Muhammads-Laptop.local>`) — history was NOT
+rewritten to scrub it (hash churn + tag breakage on submission day outweigh
+a self-published name on an owner-public repo); all commits after Nov 15
+use the noreply identity.
 
 ## D-011 — Flair deferred; snoovatars recorded as an open one-hour add
 
