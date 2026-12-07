@@ -1,6 +1,6 @@
 # Compliance — Reddit's Game of the Day Hackathon
 
-**Sources, read Nov 18 2026:** the challenge page
+**Sources, read Nov 18 2026; re-verified Dec 7 2026 (rule 92 pass):** the challenge page
 (`redditgameofday2026.devpost.com`) and the Official Rules
 (`redditgameofday2026.devpost.com/rules`, 102 numbered rules). The rules may
 change at any time (rule 92) — **re-read the rules page before submitting**
@@ -42,7 +42,7 @@ form/survey field · ⚠️ monitored.
 | 39 | Optional video ≤ 60s, footage on the intended device, hosted on YouTube/Vimeo/Facebook Video/Youku | 🔜 planned | workbook §14 script (9 beats, default path only); hosting decision recorded in SUBMISSION.md |
 | 40 | Unique app link (`developers.reddit.com/apps/{name}`) | ✅ | live at `developers.reddit.com/apps/switchback-daily` (uploaded Dec 3, v0.0.1) |
 | 41 | Detailed root README describing the game and how to play | ✅ | `README.md` (non-developer audience, how-to-play, limitations) |
-| 42 | Demo post link: test subreddit + post running the game; subreddit **public** (< 200 members) or install `dr-admin-approve` | 🔜 | `r/switchback_dev` planned as public < 200 members; the `dr-admin-approve` fallback is recorded in SUBMISSION.md |
+| 42 | Demo post link: test subreddit + post running the game; subreddit **public** (< 200 members) or install `devvit-dev-bot` | 🔜 | `r/switchback_dev` planned as public < 200 members; the `devvit-dev-bot` fallback is recorded in SUBMISSION.md |
 | 43 | Optional public code repository | ⚠️ held | **git stays private until you say so** — the link is optional; when you authorise, push and add the link |
 | 44 | Developer satisfaction survey | 📋 | during the Feedback Period; material already written in [`docs/FEEDBACK.md`](./FEEDBACK.md) |
 | 45 | Only materials you own or are licensed to use | ✅ | public puzzle genre, zero third-party assets, MIT licence |
@@ -88,3 +88,21 @@ against is recorded in-repo:
 **Action before submitting (rule 21 / Polish criterion):** locate the current
 Devvit Rules text (r/Devvit, the developer docs, or support) and diff it
 against this file; flag anything new in SUBMISSION.md.
+
+---
+
+## Rule-92 re-check — Dec 7 2026
+
+Re-fetched the Official Rules and diffed against this file. Verdict: **no
+material change** — deadline (Dec 8, 6:00pm PT), judging window (Dec 9–16),
+winners (~Dec 17), video rule (<1 min; YouTube/Vimeo/Facebook Video/Youku),
+prize amounts and counts, the four judging criteria, free-access-until-
+judging-ends, and no-changes-after-the-period are all unchanged.
+
+Two wording deltas found and corrected above:
+1. The private-subreddit fallback app is now named **`devvit-dev-bot`**
+   (auto-admin-join) — earlier references to `dr-admin-approve` corrected.
+2. The Official Rules document contains **no rule prohibiting publishing** —
+   the wait-to-publish guidance lives on the challenge page only ("we would
+   prefer that you wait…"). Switchback is uploaded but unpublished either
+   way, so no action.

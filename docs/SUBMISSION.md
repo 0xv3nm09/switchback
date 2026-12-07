@@ -23,8 +23,8 @@ Everything else in this file is secondary to that.
 1. `npm install -g devvit@0.15.3` then `devvit login`.
 2. Create the test subreddit `r/switchback_dev` — **public, under 200
    members** (rule 42). Alternative if a private subreddit is preferred:
-   install the `dr-admin-approve` app so judges can reach a private test
-   subreddit.
+   install the `devvit-dev-bot` app (auto-admin-join) so judges can reach a
+   private test subreddit.
 3. `devvit playtest r/switchback_dev` — then open the post on **desktop,
    iOS, Android** and run the T-01/T-02 checklist
    ([`docs/visual-qa.md`](./visual-qa.md) §3): post renders inline
@@ -109,7 +109,7 @@ Everything else in this file is secondary to that.
 > Requested by: <date> (before the Dec 8 deadline per rule 93)
 
 Candidates worth raising if they matter at submission time: (a) whether the
-demo subreddit may use `dr-admin-approve` while remaining private (rule 42
+demo subreddit may use `devvit-dev-bot` while remaining private (rule 42
 offers both paths, but judges' access behaviour is worth confirming); (b)
 whether the app listing must be *publicly visible* or merely exist at the
 URL, given rule 12's wait-to-publish guidance.
