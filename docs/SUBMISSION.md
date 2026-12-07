@@ -5,11 +5,16 @@ actually gets judged.
 **Archive depth is the one resource that cannot be recovered — the earlier
 the cron runs, the more real history judging day shows (FR-41, FR-43).**
 
-Status at Dec 3: the app is uploaded to Devvit as `switchback-daily`
-(v0.0.1) and its listing is live at
-https://developers.reddit.com/apps/switchback-daily. Remaining: a public
-demo subreddit under 200 members with the app installed, a live post, and
-the cron confirmed firing.
+Status at Dec 7: the app is uploaded and listed
+(`developers.reddit.com/apps/switchback-daily`, v0.0.1); the playtest
+subreddit `r/switchback_daily_dev2` exists (Devvit created it — the CLI
+wrote `dev.subreddit`). **THE blocker: Devvit-created playtest subreddits
+start PRIVATE, and a private subreddit scores zero (rule 42).** Make it
+public (Mod Tools → Settings → Privacy), verify signed-out in a private
+window, confirm today's post is live (cron 13:07 UTC, or the moderator
+menu item), then open it in the Reddit app on a real phone.
+
+Everything else in this file is secondary to that.
 
 ---
 
@@ -35,7 +40,7 @@ the cron confirmed firing.
 
 6. `devvit upload` — ships a private version. **Do NOT submit for
    publishing** (rule: "wait until after the hackathon concludes to publish").
-7. Capture the **app listing link** — `developers.reddit.com/apps/switchback` (rule 40).
+7. ~~Capture the app listing link~~ — DONE Dec 3: `developers.reddit.com/apps/switchback-daily` (rule 40 ✅).
 8. Trigger the first post: app-install trigger or the moderator menu item
    ("Switchback: publish today's board"). Confirm the cron at 13:07 UTC
    creates tomorrow's post, and that it **survives a redeploy** (fail-case 5).
