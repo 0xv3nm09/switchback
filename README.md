@@ -12,10 +12,8 @@
   <img src="docs/screenshots/poster-dark.png" width="860" alt="Switchback cover: the daily transit puzzle for Reddit, shown in the dark theme. Lay one continuous track from entrance to exit; the numbers say how many pieces each row and column holds; exactly one solution, proven before it ships. One board a day, everyone plays the same one. 1,000 boards verified unique, 0 solutions ever sent to the client, AA contrast in both themes, tap-only input that works inline. Beside the text, a finished 7x7 board: a coral entrance stub on the left edge, a continuous pale track winding through thirty-three squares, a coral exit stub at the bottom, and every row and column count shown as a filled green pill with its numeral struck through.">
 </p>
 
+**Play today's board:** [r/switchback_daily](https://www.reddit.com/r/switchback_daily/) · **[Today's post](https://www.reddit.com/r/switchback_daily/comments/1yex677/switchback_20261207/)**
 **App listing:** [developers.reddit.com/apps/switchback-daily](https://developers.reddit.com/apps/switchback-daily)
-<!-- TODO(demo): add the demo post + subreddit link here once the public demo
-     subreddit is live. Do not ship a placeholder link — an empty line is
-     better than a 404 in front of a judge. -->
 
 **Docs:** [Evidence map](docs/EVIDENCE.md) (criteria → proof) · [Diagrams](docs/DIAGRAMS.md) · [Architecture](docs/ARCHITECTURE.md) · [Compliance](docs/COMPLIANCE.md) · [Build feedback](docs/FEEDBACK.md) (9 platform issues, with repros) · [Results](docs/RESULTS.md)
 
@@ -23,7 +21,7 @@
 
 ## For judges — 60 seconds
 
-1. **Open the demo post.** The board is playable in the feed, no tap needed to start.
+1. **[Open the demo post](https://www.reddit.com/r/switchback_daily/comments/1yex677/switchback_20261207/).** The board is playable in the feed, no tap needed to start.
 2. **Tap any square.** It cycles empty → X → the track pieces that actually fit the neighbours. Only legal pieces are ever offered, so you cannot paint yourself into nonsense.
 3. **Watch a row count fill in** as you satisfy it, and a column count grow an outline if you overshoot. No colour is doing that work — it is shape and weight, so it reads in greyscale.
 4. **Commit a finished route.** The line settles and a train runs it end to end. That is the whole game.

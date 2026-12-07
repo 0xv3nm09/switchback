@@ -70,6 +70,6 @@
     "build": "vite build"
   },
   "dev": {
-    "subreddit": "switchback_daily_dev2"
+    "subreddit": "switchback_daily"
   }
 }
