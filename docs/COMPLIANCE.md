@@ -42,7 +42,7 @@ form/survey field · ⚠️ monitored.
 | 39 | Optional video ≤ 60s, footage on the intended device, hosted on YouTube/Vimeo/Facebook Video/Youku | 🔜 planned | workbook §14 script (9 beats, default path only); hosting decision recorded in SUBMISSION.md |
 | 40 | Unique app link (`developers.reddit.com/apps/{name}`) | ✅ | live at `developers.reddit.com/apps/switchback-daily` (uploaded Dec 3, v0.0.1) |
 | 41 | Detailed root README describing the game and how to play | ✅ | `README.md` (non-developer audience, how-to-play, limitations) |
-| 42 | Demo post link: test subreddit + post running the game; subreddit **public** (< 200 members) or install `devvit-dev-bot` | ✅ | live: [r/switchback_daily](https://www.reddit.com/r/switchback_daily/) is **public**, under 200 members, app installed, [today\'s post](https://www.reddit.com/r/switchback_daily/comments/1yex677/switchback_20261207/) rendering |
+| 42 | Demo post link: test subreddit + post running the game; subreddit **public** (< 200 members) or install `devvit-dev-bot` | ✅ | live: [r/switchback_daily](https://www.reddit.com/r/switchback_daily/) is **public**, under 200 members, app installed, [the 2026-12-07 post](https://www.reddit.com/r/switchback_daily/comments/1yex677/switchback_20261207/) verified rendering signed-out |
 | 43 | Optional public code repository | ⚠️ held | **git stays private until you say so** — the link is optional; when you authorise, push and add the link |
 | 44 | Developer satisfaction survey | 📋 | during the Feedback Period; material already written in [`docs/FEEDBACK.md`](./FEEDBACK.md) |
 | 45 | Only materials you own or are licensed to use | ✅ | public puzzle genre, zero third-party assets, MIT licence |
