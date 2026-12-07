@@ -1,9 +1,12 @@
 # Switchback — a daily transit-routing puzzle for Reddit
 
 [![CI](https://github.com/0xv3nm09/switchback/actions/workflows/ci.yml/badge.svg)](https://github.com/0xv3nm09/switchback/actions/workflows/ci.yml)
+[![play live](https://img.shields.io/badge/play-live%20on%20Reddit-ff4500)](https://www.reddit.com/r/switchback_daily/comments/1yex677/switchback_20261207/)
 ![boards verified](https://img.shields.io/badge/boards%20verified%20unique-1%2C000-2ea44f)
+![gate failures](https://img.shields.io/badge/gate%20failures-0-2ea44f)
 ![tests](https://img.shields.io/badge/tests-71%20passing-2ea44f)
 ![solutions sent to client](https://img.shields.io/badge/solutions%20sent%20to%20client-0-2ea44f)
+![zero-key demo](https://img.shields.io/badge/demo-no%20Reddit%20account%20needed-2ea44f)
 ![contrast](https://img.shields.io/badge/contrast-AA%20both%20themes-2ea44f)
 ![input](https://img.shields.io/badge/input-tap%20only%20%C2%B7%20inline%20safe-2ea44f)
 ![license](https://img.shields.io/badge/license-MIT-blue)

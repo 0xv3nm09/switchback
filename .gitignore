@@ -1,11 +1,58 @@
+# Dependencies and build output
 node_modules/
 dist/
 .tsc/
+.vite/
 coverage/
 *.tsbuildinfo
+
+# Environment. Switchback holds no secrets, but a stray .env.local must never
+# reach a public repo — so ignore every variant and re-admit the documented
+# example explicitly.
 .env
-.DS_Store
+.env.*
+*.local
+!.env.example
+
+# Credentials — a safety net, not a description of this project. Nothing here
+# is expected; the point is that an accidental key cannot be committed.
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+.npmrc
+
+# Devvit CLI local state (auth token, app linkage, upload cache)
 .devvit/
+
+# Generated artifacts. Each is reproducible from a committed script, so the
+# output is ignored and the generator is tracked instead.
+# dashboard.html <- scripts/generate-dashboard.ts
 dashboard.html
-*.heapsnapshot
+# generator-ci.json <- CI only; uploaded as a workflow artifact instead
 evidence/generator-ci.json
+
+# Python bytecode from scripts/make-diagram.py and scripts/make-icon.py
+__pycache__/
+*.py[cod]
+
+# Logs and profiler output
+*.log
+npm-debug.log*
+yarn-error.log*
+*.heapsnapshot
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
+
+# OS cruft
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
