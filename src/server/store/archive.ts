@@ -1,15 +1,25 @@
 /**
- * The archive index (FR-26, FR-41). `archive:index` is a sorted set,
- * member = puzzle date, score = epoch day — newest first on read.
- * `post:<date>` remembers the post that carries each board.
+ * The archive index (FR-26, FR-41). A sorted set, member = puzzle date,
+ * score = epoch day — newest first on read. The post key remembers which post
+ * carries each board, and is what makes the daily publisher idempotent.
+ *
+ * Both keys are scoped by subreddit. Devvit documents Redis as isolated per
+ * installation, in which case the scope changes nothing. If that isolation
+ * does not hold — and at least one other Devvit daily game reported seeing
+ * exactly this guard collide across installs — then an unscoped `post:<date>`
+ * means the FIRST subreddit to publish a date claims it, and every other
+ * install silently skips its own daily post for that day. For an app running
+ * in both a playtest subreddit and a public demo subreddit, the one that goes
+ * quiet could be the one the judges are looking at.
  */
 
-import { redis } from '@devvit/web/server';
+import { context, redis } from '@devvit/web/server';
 
 import { daysBetween } from '../../shared/dates.js';
 
-const INDEX = 'archive:index';
-const postKeyFor = (date: string): string => `post:${date}`;
+const scope = (): string => context.subredditName ?? 'unknown';
+const indexKey = (): string => `archive:index:${scope()}`;
+const postKeyFor = (date: string): string => `post:${scope()}:${date}`;
 
 export async function addArchiveEntry(date: string, postId: string): Promise<boolean> {
   try {
@@ -20,7 +30,7 @@ export async function addArchiveEntry(date: string, postId: string): Promise<boo
     // order left a torn write looking un-published while the index already
     // listed the date — a double post for one day.
     await redis.set(postKeyFor(date), postId);
-    await redis.zAdd(INDEX, { member: date, score: epochDay });
+    await redis.zAdd(indexKey(), { member: date, score: epochDay });
     return true;
   } catch {
     return false;
@@ -30,7 +40,7 @@ export async function addArchiveEntry(date: string, postId: string): Promise<boo
 /** Dates newest first. */
 export async function listArchive(limit = 120): Promise<string[]> {
   try {
-    const rows = await redis.zRange(INDEX, 0, limit - 1, { by: 'rank', reverse: true });
+    const rows = await redis.zRange(indexKey(), 0, limit - 1, { by: 'rank', reverse: true });
     return rows.map((r) => r.member);
   } catch {
     return [];

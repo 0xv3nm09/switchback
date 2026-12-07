@@ -40,7 +40,7 @@ form/survey field · ⚠️ monitored.
 |---|---|---|---|
 | 38 | Text description explaining features and functionality | ✅ drafted | [`docs/SUBMISSION.md` §Devpost description](./SUBMISSION.md#devpost-description-draft-rule-38) — kept consistent with the README (fail-case: one source of truth) |
 | 39 | Optional video ≤ 60s, footage on the intended device, hosted on YouTube/Vimeo/Facebook Video/Youku | 🔜 planned | workbook §14 script (9 beats, default path only); hosting decision recorded in SUBMISSION.md |
-| 40 | Unique app link (`developers.reddit.com/apps/{name}`) | 🔜 | requires `devvit upload` |
+| 40 | Unique app link (`developers.reddit.com/apps/{name}`) | ✅ | live at `developers.reddit.com/apps/switchback-daily` (uploaded Dec 3, v0.0.1) |
 | 41 | Detailed root README describing the game and how to play | ✅ | `README.md` (non-developer audience, how-to-play, limitations) |
 | 42 | Demo post link: test subreddit + post running the game; subreddit **public** (< 200 members) or install `dr-admin-approve` | 🔜 | `r/switchback_dev` planned as public < 200 members; the `dr-admin-approve` fallback is recorded in SUBMISSION.md |
 | 43 | Optional public code repository | ⚠️ held | **git stays private until you say so** — the link is optional; when you authorise, push and add the link |
