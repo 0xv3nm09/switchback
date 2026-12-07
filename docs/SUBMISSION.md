@@ -5,16 +5,20 @@ actually gets judged.
 **Archive depth is the one resource that cannot be recovered — the earlier
 the cron runs, the more real history judging day shows (FR-41, FR-43).**
 
-Status at Dec 7: the app is uploaded and listed
-(`developers.reddit.com/apps/switchback-daily`, v0.0.1); the playtest
-subreddit `r/switchback_daily_dev2` exists (Devvit created it — the CLI
-wrote `dev.subreddit`). **THE blocker: Devvit-created playtest subreddits
-start PRIVATE, and a private subreddit scores zero (rule 42).** Make it
-public (Mod Tools → Settings → Privacy), verify signed-out in a private
-window, confirm today's post is live (cron 13:07 UTC, or the moderator
-menu item), then open it in the Reddit app on a real phone.
+**Status Dec 7, VERIFIED PUBLIC from outside (agent probe, signed-out
+browser):**
 
-Everything else in this file is secondary to that.
+| Link | Status |
+|---|---|
+| App listing — [developers.reddit.com/apps/switchback-daily](https://developers.reddit.com/apps/switchback-daily) | ✅ live, v0.0.1 |
+| Demo subreddit — [reddit.com/r/switchback_daily](https://www.reddit.com/r/switchback_daily/) | ✅ **Public** (sidebar confirms), created Dec 7, under 200 members |
+| Today's post — [Switchback — 2026-12-07](https://www.reddit.com/r/switchback_daily/comments/1yex677/switchback_20261207/) | ✅ live, board playable inline signed-out (probe screenshot held) |
+| Repository — [github.com/0xv3nm09/switchback](https://github.com/0xv3nm09/switchback) | ✅ public since Dec 7 (optional rule-43 link) |
+
+The old Devvit-created playtest sub (`switchback_daily_dev2`) remains
+private and is irrelevant — the demo surface is `r/switchback_daily`.
+Rules 32/33 (installs, runs on intended platform) closed by the on-device
+pass. Remaining: video (≤60s, YouTube/Vimeo), Devpost form, survey.
 
 ---
 
