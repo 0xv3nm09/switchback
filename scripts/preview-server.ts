@@ -19,6 +19,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { addDays, isPuzzleDate, tierForDate, todayUtc } from '../src/shared/dates.js';
+import { routePathsFor } from '../src/shared/geometry.js';
+import type { YesterdayResponse } from '../src/shared/api.js';
 import type { Board, Placement, SubmittedMark } from '../src/shared/types.js';
 import { generateBoard, stripSolution } from '../src/puzzle/generator.js';
 import { isValidRoute, matchesCounts } from '../src/puzzle/validate.js';
@@ -346,13 +348,20 @@ async function handleApi(req: IncomingMessage, res: ServerResponse, url: URL): P
     const board = getOrGenerateBoard(date);
     const rows = [...(leaderboard.get(date) ?? [])].map((r) => r.timeMs).sort((a, b) => a - b);
     const medianMs = rows.length > 0 ? rows[Math.floor(rows.length / 2)] : undefined;
-    json(res, {
+    // Annotated, not inferred. This mock sent `solution` long after the real
+    // route moved to drawn paths; `json(res, body: unknown)` accepted it and
+    // the result card blanked on Commit. The annotation is what makes a future
+    // drift a compile error instead of a crash on the zero-key path.
+    const body: YesterdayResponse = {
       date,
       difficulty: board.difficulty,
       size: board.size,
-      solution: board.solution,
+      routePaths: routePathsFor(board.solution),
+      entry: board.entry,
+      exit: board.exit,
       ...(medianMs !== undefined ? { medianMs, solvers: rows.length } : {}),
-    });
+    };
+    json(res, body);
     return;
   }
 
