@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { createRoot } from 'react-dom/client';
 
-import { addWebViewModeListener, getWebViewMode, removeWebViewModeListener, requestExpandedMode } from '@devvit/web/client';
+import { addWebViewModeListener, getWebViewMode, removeWebViewModeListener } from '@devvit/web/client';
 import type { WebViewMode } from '@devvit/web/client';
 import { safeContext } from '../lib/context.js';
 import { parsePreview, type PreviewConfig } from '../lib/preview.js';
@@ -14,6 +14,7 @@ import { telemetry } from '../lib/telemetry.js';
 import { Board, cellOf, keyOf, nextInCycle, routePolyline } from './Board.js';
 import { ResultCard } from './ResultCard.js';
 import { Empty } from './Empty.js';
+import { expandTo } from '../lib/expand.js';
 
 type Phase = 'loading' | 'ready' | 'verifying' | 'resolved';
 
@@ -335,7 +336,7 @@ function BoardApp({ initialDate }: { initialDate?: string | undefined }): JSX.El
             <button
               type="button"
               className="sb-button"
-              onClick={(e) => requestExpandedMode(e.nativeEvent, 'game', { title: "Today's board" })}
+              onClick={(e) => expandTo(e.nativeEvent, 'game', { title: "Today's board" })}
             >
               Full board
             </button>
@@ -475,14 +476,14 @@ function HomeHero({
         <button
           type="button"
           className="sb-cardbtn"
-          onClick={(e) => requestExpandedMode(e.nativeEvent, 'leaderboard', { title: 'Leaderboard' })}
+          onClick={(e) => expandTo(e.nativeEvent, 'leaderboard', { title: 'Leaderboard' })}
         >
           Leaderboard
         </button>
         <button
           type="button"
           className="sb-cardbtn"
-          onClick={(e) => requestExpandedMode(e.nativeEvent, 'archive', { title: 'Archive' })}
+          onClick={(e) => expandTo(e.nativeEvent, 'archive', { title: 'Archive' })}
         >
           Archive
         </button>

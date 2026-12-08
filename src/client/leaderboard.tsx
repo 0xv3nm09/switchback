@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import type { JSX } from 'react';
 import { createRoot } from 'react-dom/client';
 
-import { requestExpandedMode } from '@devvit/web/client';
 import { safeContext } from './lib/context.js';
 import { parsePreview, type PreviewConfig } from './lib/preview.js';
 
@@ -12,6 +11,7 @@ import { telemetry } from './lib/telemetry.js';
 import { Empty } from './components/Empty.js';
 import './tokens.css';
 import './board.css';
+import { expandTo } from './lib/expand.js';
 
 /** S-05: today's verified solves by time, the player's row highlighted,
  * designed zero-state (FR-42), no fabricated rows (FR-43). */
@@ -41,7 +41,7 @@ function LeaderboardApp(): JSX.Element {
           <button
             type="button"
             className="sb-button"
-            onClick={(e) => requestExpandedMode(e.nativeEvent, 'game', { title: "Today's board" })}
+            onClick={(e) => expandTo(e.nativeEvent, 'game', { title: "Today's board" })}
           >
             Back to the board
           </button>

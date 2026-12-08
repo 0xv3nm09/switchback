@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import type { JSX } from 'react';
 import { createRoot } from 'react-dom/client';
 
-import { requestExpandedMode } from '@devvit/web/client';
 
 import type { ArchiveResponse } from '../shared/api.js';
 import { api } from './lib/api.js';
@@ -12,6 +11,7 @@ import { parsePreview, type PreviewConfig } from './lib/preview.js';
 import { Empty } from './components/Empty.js';
 import './tokens.css';
 import './board.css';
+import { expandTo } from './lib/expand.js';
 
 /**
  * S-06: past boards, newest first, with solved marks from the player's own
@@ -62,7 +62,7 @@ function ArchiveApp(): JSX.Element {
           <button
             type="button"
             className="sb-button"
-            onClick={(e) => requestExpandedMode(e.nativeEvent, 'game', { title: "Today's board" })}
+            onClick={(e) => expandTo(e.nativeEvent, 'game', { title: "Today's board" })}
           >
             Today's board
           </button>
