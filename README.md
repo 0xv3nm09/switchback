@@ -1,6 +1,10 @@
 # Switchback — a daily transit-routing puzzle for Reddit
 
 [![CI](https://github.com/0xv3nm09/switchback/actions/workflows/ci.yml/badge.svg)](https://github.com/0xv3nm09/switchback/actions/workflows/ci.yml)
+[![play live](https://raw.githubusercontent.com/0xv3nm09/switchback/master/docs/badges/play-live.svg)](https://www.reddit.com/r/switchback_daily/)
+![boards verified unique 1,000](https://raw.githubusercontent.com/0xv3nm09/switchback/master/docs/badges/boards-verified.svg)
+![solutions sent to client 0](https://raw.githubusercontent.com/0xv3nm09/switchback/master/docs/badges/no-solutions.svg)
+![license MIT](https://raw.githubusercontent.com/0xv3nm09/switchback/master/docs/badges/license.svg)
 
 ![Switchback cover: the daily transit puzzle for Reddit, shown in the dark theme. Lay one continuous track from entrance to exit; the numbers say how many pieces each row and column holds; exactly one solution, proven before it ships. One board a day, everyone plays the same one. 1,000 boards verified unique, 0 solutions ever sent to the client, AA contrast in both themes, tap-only input that works inline. Beside the text, a finished 7x7 board: a coral entrance stub on the left edge, a continuous pale track winding through thirty-three squares, a coral exit stub at the bottom, and every row and column count shown as a filled green pill with its numeral struck through.](https://raw.githubusercontent.com/0xv3nm09/switchback/master/docs/screenshots/poster-dark.png)
 
