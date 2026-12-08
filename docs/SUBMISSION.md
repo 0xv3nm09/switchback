@@ -10,7 +10,7 @@ browser):**
 
 | Link | Status |
 |---|---|
-| App listing — [developers.reddit.com/apps/switchback-daily](https://developers.reddit.com/apps/switchback-daily) | ✅ live, v0.0.1 |
+| App listing — [developers.reddit.com/apps/switchback-daily](https://developers.reddit.com/apps/switchback-daily) | ✅ live, v0.0.3 (uploaded, private — publishing deliberately not requested) |
 | Demo subreddit — [reddit.com/r/switchback_daily](https://www.reddit.com/r/switchback_daily/) | ✅ **Public** (sidebar confirms), created Dec 7, under 200 members |
 | Today's post — [Switchback — 2026-12-07](https://www.reddit.com/r/switchback_daily/comments/1yex677/switchback_20261207/) | ✅ live, board playable inline signed-out (probe screenshot held) |
 | Repository — [github.com/0xv3nm09/switchback](https://github.com/0xv3nm09/switchback) | ✅ public since Dec 7 (optional rule-43 link) |
