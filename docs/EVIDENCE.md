@@ -21,6 +21,7 @@ Statuses: `✅` done and checkable · `⚠️` partial, with the gap named · `�
 | The board is a `role="group"` of labelled cell buttons, keyboard-operable, with a visible focus ring | ✅ | [`Board.tsx`](../src/client/components/Board.tsx) `role`/`aria-label`; `.sb-hit:focus-visible` in [`board.css`](../src/client/board.css) |
 | `prefers-reduced-motion` honoured **without hiding the outcome** — the route still resolves, the train still arrives | ✅ | the media query at the foot of [`tokens.css`](../src/client/tokens.css) |
 | Designed zero-states everywhere; a blank panel reads as a crash | ✅ | [`src/client/components/Empty.tsx`](../src/client/components/Empty.tsx) and its callers |
+| **Reset clears a board you have tangled** — two-step, so one stray tap cannot wipe a long solve; self-disarming after 4s; hidden until there is something to clear. Added after the author got stuck mid-solve and found the only way out was reloading the page | ✅ | `onReset` in [`BoardApp.tsx`](../src/client/components/BoardApp.tsx); ten behaviours checked against a running build by [`scripts/verify-reset.mts`](../scripts/verify-reset.mts) |
 | Tap targets clear 44px at 6×6 inline and at every tier in expanded mode; 7×7 and 8×8 measure ~41px and ~36px in the narrowest inline viewport | ⚠️ over WCAG 2.5.8's 24px, under the 44px guideline | the measured table in [`tokens.css`](../src/client/tokens.css) |
 
 ## Polish

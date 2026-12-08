@@ -39,11 +39,11 @@ form/survey field · ⚠️ monitored.
 | Rule | Requirement | Status | Evidence / next step |
 |---|---|---|---|
 | 38 | Text description explaining features and functionality | ✅ drafted | [`docs/SUBMISSION.md` §Devpost description](./SUBMISSION.md#devpost-description-draft-rule-38) — kept consistent with the README (fail-case: one source of truth) |
-| 39 | Optional video ≤ 60s, footage on the intended device, hosted on YouTube/Vimeo/Facebook Video/Youku | 🔜 planned | workbook §14 script (9 beats, default path only); hosting decision recorded in SUBMISSION.md |
-| 40 | Unique app link (`developers.reddit.com/apps/{name}`) | ✅ | live at `developers.reddit.com/apps/switchback-daily` (uploaded Dec 3, v0.0.1) |
+| 39 | Optional video ≤ 60s, footage on the intended device, hosted on YouTube/Vimeo/Facebook Video/Youku | ⚠️ partial | Recorded, 16.5s, well inside the limit — `scripts/record-demo.ts` drives the real bundle at a 390×844 touch viewport. **Gap: it is the local preview server, not Reddit**, so it does not show the game on the device it was built for. The demo post is the platform evidence; the video is supporting material and is labelled as preview footage wherever it is used. Upload to YouTube pending |
+| 40 | Unique app link (`developers.reddit.com/apps/{name}`) | ✅ | live at `developers.reddit.com/apps/switchback-daily` (first upload Dec 3; v0.0.4 installed on r/switchback_daily Dec 8) |
 | 41 | Detailed root README describing the game and how to play | ✅ | `README.md` (non-developer audience, how-to-play, limitations) |
 | 42 | Demo post link: test subreddit + post running the game; subreddit **public** (< 200 members) or install `devvit-dev-bot` | ✅ | live: [r/switchback_daily](https://www.reddit.com/r/switchback_daily/) is **public**, under 200 members, app installed, [the 2026-12-07 post](https://www.reddit.com/r/switchback_daily/comments/1yex677/switchback_20261207/) verified rendering signed-out |
-| 43 | Optional public code repository | ⚠️ held | **git stays private until you say so** — the link is optional; when you authorise, push and add the link |
+| 43 | Optional public code repository | ✅ | [github.com/0xv3nm09/switchback](https://github.com/0xv3nm09/switchback) — **public** Dec 8, MIT at root, CI green, About description/topics/homepage set |
 | 44 | Developer satisfaction survey | 📋 | during the Feedback Period; material already written in [`docs/FEEDBACK.md`](./FEEDBACK.md) |
 | 45 | Only materials you own or are licensed to use | ✅ | public puzzle genre, zero third-party assets, MIT licence |
 | 46 | Original work; no IP violations; no malicious code | ✅ | engine written from public algorithm descriptions; dependency + secret scans clean |
