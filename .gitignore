@@ -30,6 +30,8 @@ id_rsa*
 # output is ignored and the generator is tracked instead.
 # dashboard.html <- scripts/generate-dashboard.ts
 dashboard.html
+# recording/ <- scripts/record-demo.ts (Playwright video output)
+recording/
 # generator-ci.json <- CI only; uploaded as a workflow artifact instead
 evidence/generator-ci.json
 
