@@ -18,6 +18,8 @@ import { Empty } from './Empty.js';
 type Phase = 'loading' | 'ready' | 'verifying' | 'resolved';
 
 const PRACTICE_SIZES = [6, 7, 8] as const;
+/** How long a tapped Reset stays armed before it disarms itself. */
+const RESET_ARM_MS = 4000;
 const sizeName = (size: number): string =>
   size === 6 ? 'easy 6×6' : size === 7 ? 'medium 7×7' : 'hard 8×8';
 
@@ -33,6 +35,8 @@ function BoardApp({ initialDate }: { initialDate?: string | undefined }): JSX.El
   const [result, setResult] = useState<VerifyResponse | null>(null);
   const [resolvedRoute, setResolvedRoute] = useState<string | null>(null);
   const [tapped, setTapped] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const resetArmed = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [fetchTick, setFetchTick] = useState(0);
   const [fetchFailed, setFetchFailed] = useState(false);
@@ -126,6 +130,9 @@ function BoardApp({ initialDate }: { initialDate?: string | undefined }): JSX.El
   const onTapCell = useCallback(
     (cell: { r: number; c: number }) => {
       if (!board) return;
+      // Playing on disarms a pending Reset: arm, lay three more pieces, then
+      // reach for Reset again and it should ask once more, not wipe at once.
+      setConfirmReset(false);
       const key = keyOf(cell.r, cell.c);
       const isGiven = board.givens.some((g) => keyOf(g.cell.r, g.cell.c) === key);
       if (isGiven) {
@@ -221,6 +228,16 @@ function BoardApp({ initialDate }: { initialDate?: string | undefined }): JSX.El
     void onCommit();
   }, [preview.state, board, allDecided, phase, onCommit]);
 
+  // Don't leave the Reset arm-timer running against an unmounted tree. This
+  // must stay ABOVE the `if (!board)` return below — a hook after an early
+  // return changes the hook count between renders (React #310).
+  useEffect(
+    () => () => {
+      if (resetArmed.current !== null) clearTimeout(resetArmed.current);
+    },
+    [],
+  );
+
   const onHint = useCallback(async () => {
     if (!board) return;
     const res = await api.hint(
@@ -264,6 +281,23 @@ function BoardApp({ initialDate }: { initialDate?: string | undefined }): JSX.El
       </div>
     );
   }
+
+  /** Reset is two-step: the first tap arms it, the second clears. It disarms
+   *  itself after RESET_ARM_MS so a forgotten first tap cannot combine with a
+   *  much later one to wipe a solve in progress. */
+  const onReset = (): void => {
+    if (!confirmReset) {
+      setConfirmReset(true);
+      if (resetArmed.current !== null) clearTimeout(resetArmed.current);
+      resetArmed.current = setTimeout(() => setConfirmReset(false), RESET_ARM_MS);
+      return;
+    }
+    if (resetArmed.current !== null) clearTimeout(resetArmed.current);
+    resetArmed.current = null;
+    setConfirmReset(false);
+    playAgain();
+    setStatus({ text: 'Board cleared — start again.', tone: 'info' });
+  };
 
   const playAgain = (): void => {
     setMarks(new Map());
@@ -348,6 +382,18 @@ function BoardApp({ initialDate }: { initialDate?: string | undefined }): JSX.El
             <button type="button" className="sb-button" onClick={() => void onHint()}>
               Hint
             </button>
+            {/* Only once there is something to clear, and two-step: a single
+             *  stray tap must not be able to wipe a long solve. */}
+            {marks.size > 0 ? (
+              <button
+                type="button"
+                className={`sb-button${confirmReset ? ' sb-button--warn' : ''}`}
+                onClick={onReset}
+                aria-label={confirmReset ? 'Tap again to clear the board' : 'Clear the board'}
+              >
+                {confirmReset ? 'Tap again to clear' : 'Reset'}
+              </button>
+            ) : null}
             <button type="button" className="sb-button sb-button--primary" disabled={!allDecided || phase === 'verifying'} onClick={() => void onCommit()}>
               {phase === 'verifying' ? 'Checking…' : 'Commit'}
             </button>

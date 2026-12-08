@@ -54,6 +54,12 @@
   color: var(--sb-paper);
   border-color: var(--sb-ink);
 }
+/* Reset, armed. Colour never carries the meaning on its own here — the label
+   changes to "Tap again to clear", so the state reads without seeing hue. */
+.sb-button--warn {
+  color: var(--sb-over);
+  border-color: var(--sb-over);
+}
 .sb-button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
