@@ -6,7 +6,7 @@
 ![solutions sent to client 0](https://raw.githubusercontent.com/0xv3nm09/switchback/master/docs/badges/no-solutions.svg)
 ![license MIT](https://raw.githubusercontent.com/0xv3nm09/switchback/master/docs/badges/license.svg)
 
-![Switchback cover: the daily transit puzzle for Reddit, shown in the dark theme. Lay one continuous track from entrance to exit; the numbers say how many pieces each row and column holds; exactly one solution, proven before it ships. One board a day, everyone plays the same one. 1,000 boards verified unique, 0 solutions ever sent to the client, AA contrast in both themes, tap-only input that works inline. Beside the text, a finished 7x7 board: a coral entrance stub on the left edge, a continuous pale track winding through thirty-three squares, a coral exit stub at the bottom, and every row and column count shown as a filled green pill with its numeral struck through.](https://raw.githubusercontent.com/0xv3nm09/switchback/master/docs/screenshots/poster-dark.png)
+![Switchback overview: tap, count, commit — one train, one answer. Lay one continuous track from the entrance on the left edge to the exit at the bottom; the numbers say how many squares in each row and column carry track. Playable right in the feed, tap-only, readable without colour. One board a day, the same for everyone; zero guesses ever needed; three sizes, 6x6, 7x7 and 8x8; AA contrast in both themes. The solve in run order: the post plays inline with no account needed, a tap cycles a square through empty then X then only the pieces that fit, counts fill as they are satisfied and outline if overshot, the hint names a decidable line without ever placing a piece, commit names the offending lines when wrong and clears nothing, and the result card shows time, streak, rank and share.](https://raw.githubusercontent.com/0xv3nm09/switchback/master/docs/screenshots/overview-player.png)
 
 **Play the current board:** **[r/switchback_daily](https://www.reddit.com/r/switchback_daily/)** — a new board is posted every day at 13:07 UTC; the top post is always today's. ([the 2026-12-07 board](https://www.reddit.com/r/switchback_daily/comments/1yex677/switchback_20261207/), if you want a fixed one)
 **App listing:** [developers.reddit.com/apps/switchback-daily](https://developers.reddit.com/apps/switchback-daily)
@@ -46,6 +46,8 @@ People who like a short daily logic puzzle — the same crowd that does a crossw
 
 Two scheduled jobs and a client–server split. At 02:23 UTC a seeded generator lays a route, derives the counts and strips clues while a solver proves the board still has exactly one solution. At 13:07 UTC the day's post is published, idempotently. The server holds the full board; the client receives `PublicBoard` — the board type with the solution removed — and draws its own route from the player's taps. **The guarantee is structural: the solution is removed by the type, so no code path can leak it.**
 
+![Switchback technical architecture: the server knows the answer, the phone never does. A seeded generator lays a route and strips clues while an exhaustive solver proves exactly one solution and a deductive solver proves it needs no guessing. The client only ever receives PublicBoard, the board type with the solution removed, so no code path can leak it. Committed receipt: 1,000 of 1,000 boards verified unique, split 143 easy, 714 medium and 143 hard; regeneration byte-identical; generation time 68ms at p50 and 6.2s at p95; zero solutions ever sent to the client. Two cron jobs: prebuild-boards at 02:23 UTC and publish-daily-board at 13:07 UTC. Nine server routes, four trust zones where only the client-to-server boundary carries weight, and a validator that re-checks one unbroken line and every row and column count on the server.](https://raw.githubusercontent.com/0xv3nm09/switchback/master/docs/screenshots/overview-technical.png)
+
 Three diagrams cover this in detail — the pipeline, the trust zones, and one solve end to end: **[docs/DIAGRAMS.md](https://github.com/0xv3nm09/switchback/blob/master/docs/DIAGRAMS.md)**.
 
 ### Who may be believed, and about what
@@ -56,8 +58,6 @@ device, so everything it sends is a claim to be re-checked, never a result to be
 trusted — which is why a modified client can be wrong, or lying, without moving
 a single score.
 
-![Four trust zones. Zone 0 is Reddit: the player's feed, the inline post at regular height and the expanded view, none of it ours. Zone 1 is the client, untrusted, running on the player's device across four entry points; it holds PublicBoard and never a solution, and everything it sends is input rather than evidence. Zone 2 is the server, trusted: a Hono CommonJS bundle serving player-facing /api routes and scheduler-only /internal routes under a 30 second, 4MB in and 10MB out budget, where scoring happens in /api/verify and nowhere else. Zone 3 is Reddit's platform stores: Devvit Redis holding the cached board, the leaderboard sorted set, the streak bitfield and the archive index, the Reddit API scoped to subscribe and submit-comment, and Journeys carrying milestones only. The boundary that matters is Zone 1 to Zone 2.](https://raw.githubusercontent.com/0xv3nm09/switchback/master/docs/diagrams/zones.svg)
-
 The labels carry real infrastructure rather than categories: the CommonJS server
 bundle Devvit requires, the `/internal/.+` endpoint rule that puts the scheduler
 out of a player's reach, the exact Redis key shapes — including the streak
@@ -66,8 +66,6 @@ actually asks for, `SUBSCRIBE_TO_SUBREDDIT` and `SUBMIT_COMMENT`, both only on
 something the player pressed.
 
 ### One solve, end to end
-
-![A sequence across four lanes: Player, Client, Server and Redis. The player opens the post and the board is already playable. The client fetches the board and receives PublicBoard, whose type has no solution field. On the first tap the client posts to /api/start and the server stamps the start time, so the clock is never the client's. After the player's taps the client posts the placements to /api/verify, where the givens are re-merged, the route re-walked and every row and column count re-checked against the server's own copy. The server writes the leaderboard entry, streak bit and archive index to Redis, then returns the time, rank and streak, or an honest reason the solve was not recorded.](https://raw.githubusercontent.com/0xv3nm09/switchback/master/docs/diagrams/solve-sequence.svg)
 
 Three things in that sequence are load-bearing:
 
