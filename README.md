@@ -1,10 +1,6 @@
 # Switchback — a daily transit-routing puzzle for Reddit
 
 [![CI](https://github.com/0xv3nm09/switchback/actions/workflows/ci.yml/badge.svg)](https://github.com/0xv3nm09/switchback/actions/workflows/ci.yml)
-[![play live](https://img.shields.io/badge/play-live%20on%20Reddit-ff4500)](https://www.reddit.com/r/switchback_daily/)
-![boards verified](https://img.shields.io/badge/boards%20verified%20unique-1%2C000-2ea44f)
-![solutions sent to client](https://img.shields.io/badge/solutions%20sent%20to%20client-0-2ea44f)
-![license](https://img.shields.io/badge/license-MIT-blue)
 
 ![Switchback cover: the daily transit puzzle for Reddit, shown in the dark theme. Lay one continuous track from entrance to exit; the numbers say how many pieces each row and column holds; exactly one solution, proven before it ships. One board a day, everyone plays the same one. 1,000 boards verified unique, 0 solutions ever sent to the client, AA contrast in both themes, tap-only input that works inline. Beside the text, a finished 7x7 board: a coral entrance stub on the left edge, a continuous pale track winding through thirty-three squares, a coral exit stub at the bottom, and every row and column count shown as a filled green pill with its numeral struck through.](https://raw.githubusercontent.com/0xv3nm09/switchback/master/docs/screenshots/poster-dark.png)
 
@@ -37,11 +33,7 @@ People who like a short daily logic puzzle — the same crowd that does a crossw
 
 ## How to play
 
-![A 7x7 Switchback board as it is presented: a warm paper grid with hairline rules, a red entrance stub on the left edge and a red exit stub at the bottom, seven pre-laid track pieces on hatched squares, and a plain numeral beside every row and column giving its track count.](https://raw.githubusercontent.com/0xv3nm09/switchback/master/docs/screenshots/board-unsolved.png)
-
-![The same board solved: one continuous black track runs from the red entrance to the red exit through thirty-three squares, and every row and column count has become a filled green pill with the numeral struck through, showing the constraint is satisfied.](https://raw.githubusercontent.com/0xv3nm09/switchback/master/docs/screenshots/board-solved.png)
-
-*The same board, before and after. Rendered straight from the live generator by `npm run art` — not a mock-up.*
+Screenshots of a board [before](https://github.com/0xv3nm09/switchback/blob/master/docs/screenshots/board-unsolved.png) and [after](https://github.com/0xv3nm09/switchback/blob/master/docs/screenshots/board-solved.png) solving — rendered straight from the live generator by `npm run art`, not mock-ups.
 
 1. Tap a square. It cycles: empty → marked-empty (an X, a deduction aid) → track pieces. Only pieces that fit the neighbouring track are ever offered.
 2. The numbers are your constraint: a row or column's count is satisfied when exactly that many squares in the line carry track. Satisfied counts fill in; over-filled counts get an outline. The board is fully readable without colour.
@@ -50,7 +42,9 @@ People who like a short daily logic puzzle — the same crowd that does a crossw
 
 ## How it works
 
-![Two scheduled jobs and the client-server split. At 02:23 UTC a seeded generator lays a route, derives the counts and strips clues while a CSP solver proves the board still has exactly one solution. At 13:07 UTC the day's post is published, idempotently, graded by a human-style deductive solver. The server holds the full board; the client is sent PublicBoard, which is the board type with the solution and difficulty-grading fields removed, and draws its own route from the player's taps. Submitted placements go back to the server for validation. The guarantee is structural: the solution is removed by the type, so no code path can leak it.](https://raw.githubusercontent.com/0xv3nm09/switchback/master/docs/diagrams/how-it-works.svg)
+Two scheduled jobs and a client–server split. At 02:23 UTC a seeded generator lays a route, derives the counts and strips clues while a solver proves the board still has exactly one solution. At 13:07 UTC the day's post is published, idempotently. The server holds the full board; the client receives `PublicBoard` — the board type with the solution removed — and draws its own route from the player's taps. **The guarantee is structural: the solution is removed by the type, so no code path can leak it.**
+
+Three diagrams cover this in detail — the pipeline, the trust zones, and one solve end to end: **[docs/DIAGRAMS.md](https://github.com/0xv3nm09/switchback/blob/master/docs/DIAGRAMS.md)**.
 
 ### Who may be believed, and about what
 
@@ -60,8 +54,6 @@ device, so everything it sends is a claim to be re-checked, never a result to be
 trusted — which is why a modified client can be wrong, or lying, without moving
 a single score.
 
-![Four trust zones. Zone 0 is Reddit: the player's feed, the inline post at regular height and the expanded view, none of it ours. Zone 1 is the client, untrusted, running on the player's device across four entry points; it holds PublicBoard and never a solution, and everything it sends is input rather than evidence. Zone 2 is the server, trusted: a Hono CommonJS bundle serving player-facing /api routes and scheduler-only /internal routes under a 30 second, 4MB in and 10MB out budget, where scoring happens in /api/verify and nowhere else. Zone 3 is Reddit's platform stores: Devvit Redis holding the cached board, the leaderboard sorted set, the streak bitfield and the archive index, the Reddit API scoped to subscribe and submit-comment, and Journeys carrying milestones only. The boundary that matters is Zone 1 to Zone 2.](https://raw.githubusercontent.com/0xv3nm09/switchback/master/docs/diagrams/zones.svg)
-
 The labels carry real infrastructure rather than categories: the CommonJS server
 bundle Devvit requires, the `/internal/.+` endpoint rule that puts the scheduler
 out of a player's reach, the exact Redis key shapes — including the streak
@@ -70,8 +62,6 @@ actually asks for, `SUBSCRIBE_TO_SUBREDDIT` and `SUBMIT_COMMENT`, both only on
 something the player pressed.
 
 ### One solve, end to end
-
-![A sequence across four lanes: Player, Client, Server and Redis. The player opens the post and the board is already playable. The client fetches the board and receives PublicBoard, whose type has no solution field. On the first tap the client posts to /api/start and the server stamps the start time, so the clock is never the client's. After the player's taps the client posts the placements to /api/verify, where the givens are re-merged, the route re-walked and every row and column count re-checked against the server's own copy. The server writes the leaderboard entry, streak bit and archive index to Redis, then returns the time, rank and streak, or an honest reason the solve was not recorded.](https://raw.githubusercontent.com/0xv3nm09/switchback/master/docs/diagrams/solve-sequence.svg)
 
 Three things in that sequence are load-bearing:
 
