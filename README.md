@@ -52,6 +52,8 @@ device, so everything it sends is a claim to be re-checked, never a result to be
 trusted — which is why a modified client can be wrong, or lying, without moving
 a single score.
 
+![Four trust zones. Zone 0 is Reddit: the player's feed, the inline post at regular height and the expanded view, none of it ours. Zone 1 is the client, untrusted, running on the player's device across four entry points; it holds PublicBoard and never a solution, and everything it sends is input rather than evidence. Zone 2 is the server, trusted: a Hono CommonJS bundle serving player-facing /api routes and scheduler-only /internal routes under a 30 second, 4MB in and 10MB out budget, where scoring happens in /api/verify and nowhere else. Zone 3 is Reddit's platform stores: Devvit Redis holding the cached board, the leaderboard sorted set, the streak bitfield and the archive index, the Reddit API scoped to subscribe and submit-comment, and Journeys carrying milestones only. The boundary that matters is Zone 1 to Zone 2.](https://raw.githubusercontent.com/0xv3nm09/switchback/master/docs/diagrams/zones.svg)
+
 The labels carry real infrastructure rather than categories: the CommonJS server
 bundle Devvit requires, the `/internal/.+` endpoint rule that puts the scheduler
 out of a player's reach, the exact Redis key shapes — including the streak
@@ -60,6 +62,8 @@ actually asks for, `SUBSCRIBE_TO_SUBREDDIT` and `SUBMIT_COMMENT`, both only on
 something the player pressed.
 
 ### One solve, end to end
+
+![A sequence across four lanes: Player, Client, Server and Redis. The player opens the post and the board is already playable. The client fetches the board and receives PublicBoard, whose type has no solution field. On the first tap the client posts to /api/start and the server stamps the start time, so the clock is never the client's. After the player's taps the client posts the placements to /api/verify, where the givens are re-merged, the route re-walked and every row and column count re-checked against the server's own copy. The server writes the leaderboard entry, streak bit and archive index to Redis, then returns the time, rank and streak, or an honest reason the solve was not recorded.](https://raw.githubusercontent.com/0xv3nm09/switchback/master/docs/diagrams/solve-sequence.svg)
 
 Three things in that sequence are load-bearing:
 
