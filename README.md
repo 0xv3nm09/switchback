@@ -3,12 +3,7 @@
 [![CI](https://github.com/0xv3nm09/switchback/actions/workflows/ci.yml/badge.svg)](https://github.com/0xv3nm09/switchback/actions/workflows/ci.yml)
 [![play live](https://img.shields.io/badge/play-live%20on%20Reddit-ff4500)](https://www.reddit.com/r/switchback_daily/)
 ![boards verified](https://img.shields.io/badge/boards%20verified%20unique-1%2C000-2ea44f)
-![gate failures](https://img.shields.io/badge/gate%20failures-0-2ea44f)
-![tests](https://img.shields.io/badge/tests-71%20passing-2ea44f)
 ![solutions sent to client](https://img.shields.io/badge/solutions%20sent%20to%20client-0-2ea44f)
-![zero-key demo](https://img.shields.io/badge/demo-no%20Reddit%20account%20needed-2ea44f)
-![contrast](https://img.shields.io/badge/contrast-AA%20both%20themes-2ea44f)
-![input](https://img.shields.io/badge/input-tap%20only%20%C2%B7%20inline%20safe-2ea44f)
 ![license](https://img.shields.io/badge/license-MIT-blue)
 
 <p align="center">
@@ -120,7 +115,7 @@ npm run build
 devvit playtest r/your_dev_subreddit
 ```
 
-`devvit playtest` renders the post on desktop, iOS and Android. `npm run preview` plays the full game locally in a browser — real generator, real verification, in-memory stores, with seeded UI states for visual QA (see [docs/visual-qa.md](./docs/visual-qa.md)). `npm run gen:verify` runs the content-engine gate (1,000 boards: unique, deduction-solvable in tier, non-degenerate, deterministic). `npm run typecheck && npm run lint && npm test` runs the rest of the suite. `devvit upload` ships a version without publishing it.
+`devvit playtest` renders the post on desktop, iOS and Android. **`npm run preview` plays the full game locally in a browser with no Reddit account and no credentials** — real generator, real verification, in-memory stores, with seeded UI states for visual QA (see [docs/visual-qa.md](./docs/visual-qa.md)). That is the zero-key path: a reviewer can exercise everything without signing in to anything. `npm run gen:verify` runs the content-engine gate (1,000 boards: unique, deduction-solvable in tier, non-degenerate, deterministic — the committed run is 1,000/1,000 with no failures). `npm run typecheck && npm run lint && npm test` runs the rest of the suite: **71 tests across 6 files**, all green in CI on every push. `devvit upload` ships a version without publishing it.
 
 ## How it's built
 
