@@ -18,7 +18,7 @@ browser):**
 The old Devvit-created playtest sub (`switchback_daily_dev2`) remains
 private and is irrelevant — the demo surface is `r/switchback_daily`.
 Rules 32/33 (installs, runs on intended platform) closed by the on-device
-pass. Remaining: video (≤60s, YouTube/Vimeo), Devpost form, survey.
+pass. Video recorded (0:58, real phone gameplay) and the Devpost form submitted Dec 8. Remaining: the feedback survey.
 
 ---
 
