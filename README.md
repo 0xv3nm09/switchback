@@ -33,8 +33,6 @@ People who like a short daily logic puzzle — the same crowd that does a crossw
 
 ## How to play
 
-Screenshots of a board [before](https://github.com/0xv3nm09/switchback/blob/master/docs/screenshots/board-unsolved.png) and [after](https://github.com/0xv3nm09/switchback/blob/master/docs/screenshots/board-solved.png) solving — rendered straight from the live generator by `npm run art`, not mock-ups.
-
 1. Tap a square. It cycles: empty → marked-empty (an X, a deduction aid) → track pieces. Only pieces that fit the neighbouring track are ever offered.
 2. The numbers are your constraint: a row or column's count is satisfied when exactly that many squares in the line carry track. Satisfied counts fill in; over-filled counts get an outline. The board is fully readable without colour.
 3. When every square is decided, commit. A wrong route costs nothing — the offending lines are named, nothing is cleared, and you edit on.
