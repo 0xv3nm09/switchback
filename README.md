@@ -165,10 +165,13 @@ because it makes the whole game QA-able in a browser. See
 
 ## Roadmap
 
-**Deliberately not in v1, and why.** *Undo* — the tap cycle is empty → blocked →
-each compatible piece → empty, so a mis-tap is recoverable by tapping on; a real
-undo stack is the right fix and wants its own interaction model rather than a
-rushed one. *A visible timer during play* — the solve is server-timed and the
+**Deliberately not in v1, and why.** *Per-move undo* — the tap cycle is empty →
+blocked → each compatible piece → empty, so a single mis-tap is recoverable by
+tapping on; a real undo stack is the right fix and wants its own interaction
+model rather than a rushed one. That argument covers one square and not a board
+you have made a mess of, which is the case that actually comes up — so **Reset**
+ships: two-step (tap, then "tap again to clear"), self-disarming, and hidden
+until there is something to clear. *A visible timer during play* — the solve is server-timed and the
 result card shows it; a running clock on a calm deduction puzzle adds pressure
 the genre does not want, so the choice is to rank on time without displaying it.
 Both are decisions, not oversights, and both are revisitable.

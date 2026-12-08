@@ -198,7 +198,7 @@ Current as of **Dec 7 2026**.
 - [x] Every README number traces to an artifact
 - [x] `⚠️` present and diagnosed — README "Known gaps", two of them
 - [x] No stray artifact in the tree
-- [x] App uploaded (`switchback-daily` 0.0.3, private), demo post live in a public subreddit under 200 members (R6, R7)
+- [x] App uploaded (`switchback-daily` 0.0.4, private), demo post live in a public subreddit under 200 members (R6, R7)
 - [ ] ⚠️ **Playtested on iOS *and* Android (R4)** — confirmed on one phone, in the Reddit app: install, render, tap cycle, route formation. The second platform is untested, and this is the one checklist line still open
 - [ ] Demo video (optional, rule 39) — to be recorded on device
 - [ ] Re-tag `v1.0-submission` at the final commit, or tag `v1.1-submission` — the tag currently sits 5 commits back at `bf8eb28`
